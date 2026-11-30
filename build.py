@@ -23,7 +23,57 @@ CONFIG = {
     'legal_live': False,
     # Turn on once Adam approves the CRM for trades page. Until then it is built to ./preview only.
     'trades_live': True,
+    # The "tell me when it launches" sign-up (pop-up, home page section and thanks page).
+    # Needs legal_live (it links to the privacy policy) and the Brevo settings on the Worker.
+    # NOTIFY_PREVIEW=1 builds it for a local look without turning it on.
+    'notify_live': False,
 }
+if os.environ.get('NOTIFY_PREVIEW') == '1':
+    CONFIG['notify_live'] = True
+if CONFIG['notify_live'] and not CONFIG['legal_live'] and os.environ.get('NOTIFY_PREVIEW') != '1':
+    sys.exit('notify_live needs legal_live: the sign-up links to the privacy policy.')
+
+# The words people agree to. Change NOTIFY_CONSENT_VERSION whenever NOTIFY_CONSENT changes.
+NOTIFY_CONSENT = 'Yes, email me when Airheads Lite launches, and with occasional news about it. I can unsubscribe at any time.'
+NOTIFY_CONSENT_VERSION = '2026-11-30'
+
+
+def notify_form(key):
+    """The launch-list form. key keeps ids unique when the page has the section and the pop-up."""
+    return f'''<form class="notify-form" data-source="{key}" novalidate>
+<label for="{key}-email">Email address</label>
+<input id="{key}-email" name="email" class="field" type="email" autocomplete="email" required>
+<div class="hp" aria-hidden="true"><label for="{key}-website">Leave this empty</label><input id="{key}-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<label class="consent" for="{key}-consent"><input id="{key}-consent" name="consent" type="checkbox" required><span>{NOTIFY_CONSENT}</span></label>
+<button class="btn" type="submit">Tell me when it launches</button>
+<p class="status" role="status" aria-live="polite"></p>
+<p class="small mist">We send one email first to check it is you. Read how we look after your email in our <a href="/privacy-policy#launch-list">privacy policy</a>.</p>
+</form>'''
+
+
+def notify_section():
+    if not CONFIG['notify_live']:
+        return ''
+    return f'''<section id="notify" class="notify dark" aria-labelledby="notify-h">
+<div class="wrap notify-grid">
+<div><h2 id="notify-h" class="h2">Be first to know when Airheads Lite launches</h2>
+<p class="mist">Leave your email and we will tell you the day it arrives on the App Store and Google Play.</p></div>
+{notify_form('notify')}
+</div>
+</section>
+'''
+
+
+def notify_popup():
+    if not CONFIG['notify_live']:
+        return ''
+    return f'''<div class="pop dark" id="pop" role="dialog" aria-modal="false" aria-labelledby="pop-h" hidden>
+<button class="pop-x" type="button" aria-label="Close">&times;</button>
+<h2 id="pop-h">Airheads Lite is coming soon</h2>
+<p class="mist">Get an email the day it launches on iPhone and Android.</p>
+{notify_form('pop')}
+</div>'''
+
 
 # ---------------------------------------------------------------- shared pieces
 TICK_SVG = ('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1926" '
@@ -110,7 +160,8 @@ def footer():
 <p>&copy; {YEAR} Full Circle Website Design Ltd</p>
 <p><a href="https://www.fullcirclewebsitedesign.co.uk/">Website Designed by FCWD</a></p>
 </div></div>
-</footer>'''
+</footer>
+{notify_popup()}'''
 
 
 ORG = {
@@ -335,7 +386,7 @@ def home(css, js):
 </div>
 </section>
 
-<section class="wrap data" aria-labelledby="data-h">
+{notify_section()}<section class="wrap data" aria-labelledby="data-h">
 <h2 id="data-h" class="h2">Your customers stay yours</h2>
 {ticklist(["Your records are stored in the UK, in London.", "We never sell your data or your customers&rsquo; details.", "Export everything as spreadsheets whenever you want.", "Delete your account from the app at any time."], "ticklist top")}
 </section>
@@ -586,6 +637,18 @@ def not_found(css, js):
     return document('/404', 'Page Not Found | Airheads Lite', 'This page is not part of the Airheads Lite website.', body, noindex=True, css=css, js=js)
 
 
+def notify_thanks(css, js):
+    body = f'''{small_header()}
+<main id="main" class="wrap page" style="min-height:50vh">
+<h1 class="d">You are on the Airheads Lite launch list</h1>
+<p class="stand muted">Thank you for confirming your email. We will tell you the day Airheads Lite arrives on the App Store and Google Play. Every email has an unsubscribe link if you change your mind.</p>
+<p class="stand"><a href="/">Back to Airheads Lite</a></p>
+</main>
+{footer()}'''
+    return document('/launch-list-thanks', 'You Are on the Launch List | Airheads Lite',
+                    'You have confirmed your email for the Airheads Lite launch list.', body, noindex=True, css=css, js=js)
+
+
 # ---------------------------------------------------------------- SEO files
 def seo_files(pages, n_help):
     urls = ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{DATE}</lastmod></url>\n' for p in pages)
@@ -645,12 +708,14 @@ def check(pages):
             if plain(h).endswith('.'):
                 problems.append(f'{f}: heading ends in a full stop: {plain(h)}')
         for src in re.findall(r'(?:src|href)="(/[^"#?]*)', s):
-            if src in files or src == '/':
+            if src in files or src == '/' or (src == '/privacy-policy' and os.environ.get('NOTIFY_PREVIEW') == '1'):
                 continue
             if not os.path.exists(PUB + src):
                 problems.append(f'{f}: missing {src}')
         for target, frag in re.findall(r'href="(/[^"#]*)?#([^"]+)"', s):
             page = target or p
+            if page == '/privacy-policy' and os.environ.get('NOTIFY_PREVIEW') == '1':
+                continue
             if frag not in ids.get(page, set()):
                 problems.append(f'{f}: link to #{frag} on {page} has nothing to land on')
     if problems:
@@ -666,6 +731,11 @@ def main():
     open(os.path.join(PUB, 'help.html'), 'w').write(page)
     open(os.path.join(PUB, 'delete-account.html'), 'w').write(delete_page(css, js))
     open(os.path.join(PUB, '404.html'), 'w').write(not_found(css, js))
+    thanks = os.path.join(PUB, 'launch-list-thanks.html')
+    if CONFIG['notify_live']:
+        open(thanks, 'w').write(notify_thanks(css, js))
+    elif os.path.exists(thanks):
+        os.remove(thanks)
     trades = trades_page(css, js)
     if CONFIG['trades_live']:
         open(os.path.join(PUB, 'crm-for-trades.html'), 'w').write(trades)

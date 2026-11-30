@@ -248,6 +248,30 @@ label{display:block;font-size:15px;font-weight:600}
   .side-layout{grid-template-columns:220px 1fr;gap:48px}
 }
 
+
+/* launch list: home page section and pop-up */
+.notify{padding:88px 0}
+.notify-grid{display:grid;grid-template-columns:1fr 440px;gap:64px;align-items:start}
+.notify .h2{color:#FFFFFF}
+.notify-grid>div>p{margin-top:16px;font-size:19px;max-width:520px}
+.notify-form label{color:#FFFFFF}
+.notify-form .btn{margin-top:20px;height:56px;padding:0 26px;font-size:19px}
+.consent{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-weight:400;line-height:1.45}
+.consent input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:#9CBA3D}
+.consent input:focus-visible{outline:3px solid #9CBA3D;outline-offset:2px}
+.small{margin-top:14px;font-size:14px;line-height:1.5}
+.small a{color:#FFFFFF}
+.status.ok{color:#FFFFFF}
+.pop{position:fixed;right:24px;bottom:24px;z-index:30;width:400px;max-width:calc(100vw - 24px);max-height:calc(100vh - 120px);overflow:auto;padding:28px;border-radius:6px;border:2px solid #F1F3EE;box-shadow:8px 8px 0 #9CBA3D}
+.pop h2{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:26px;line-height:1.15;padding-right:36px}
+.pop>p{margin-top:8px}
+.pop .notify-form{margin-top:16px}
+.pop .btn{width:100%}
+.pop-x{position:absolute;top:12px;right:12px;width:40px;height:40px;background:transparent;border:1.5px solid #D2D8E3;border-radius:6px;color:#FFFFFF;font-size:26px;line-height:1;cursor:pointer}
+.pop-x:focus-visible{outline:3px solid #9CBA3D;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.pop.in{animation:pop-in .3s ease-out}}
+@keyframes pop-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+
 /* phone: follows the approved 390px board */
 @media(max-width:899px){
   body{font-size:17px}
@@ -318,6 +342,10 @@ label{display:block;font-size:15px;font-weight:600}
   .qs summary{font-size:18px}
   .qs details>p{margin-top:8px;font-size:16px}
   .more{font-size:16px}
+  .notify{padding:56px 0}
+  .notify-grid{grid-template-columns:1fr;gap:28px}
+  .pop{right:12px;left:12px;bottom:12px;width:auto;max-width:none;padding:22px}
+  .pop h2{font-size:22px}
   .foot-top{padding-top:40px;padding-bottom:24px;display:block}
   .foot-top>div>p{display:none}
   .social{margin-top:20px}

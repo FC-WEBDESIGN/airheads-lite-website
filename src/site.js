@@ -115,4 +115,90 @@
       });
     });
   }
+  // Launch list: the home page section and the pop-up share one form script
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* private mode: the pop-up just shows again */ } }
+  };
+  var DAY = 864e5;
+  var pop = document.getElementById('pop');
+  function hidePop(remember) {
+    if (!pop || pop.hidden) return;
+    pop.hidden = true;
+    if (remember) store.set('lite-pop-closed', String(Date.now()));
+  }
+  document.querySelectorAll('.notify-form').forEach(function (form) {
+    var status = form.querySelector('.status');
+    var button = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = form.email.value.trim();
+      status.className = 'status';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        status.className = 'status bad';
+        status.textContent = 'Please enter your email address.';
+        form.email.focus();
+        return;
+      }
+      if (!form.consent.checked) {
+        status.className = 'status bad';
+        status.textContent = 'Please tick the box to say we may email you.';
+        form.consent.focus();
+        return;
+      }
+      button.disabled = true;
+      fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: email, consent: true, source: form.getAttribute('data-source'), website: form.website.value })
+      }).then(function (r) { return r.ok ? r.json() : { ok: false }; }).catch(function () { return { ok: false }; }).then(function (res) {
+        button.disabled = false;
+        if (res && res.ok) {
+          status.className = 'status ok';
+          status.textContent = 'Nearly there. We have emailed ' + email + '. Tap the link in that email to join the launch list.';
+          form.reset();
+          store.set('lite-pop-done', String(Date.now()));
+        } else {
+          status.className = 'status bad';
+          status.innerHTML = 'Sorry, that did not go through. Please try again, or email <a href="mailto:hello@airheads.app?subject=Launch%20list">hello@airheads.app</a> and we will add you.';
+        }
+      });
+    });
+  });
+  if (pop) {
+    var closed = Number(store.get('lite-pop-closed')) || 0;
+    var done = store.get('lite-pop-done');
+    var skip = done || Date.now() - closed < 30 * DAY || location.hash === '#notify' || /\/(delete-account|launch-list-thanks)/.test(location.pathname);
+    pop.querySelector('.pop-x').addEventListener('click', function () { hidePop(true); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden && pop.contains(document.activeElement)) hidePop(true); });
+    if (!skip) {
+      var shown = false;
+      var show = function () {
+        if (shown) return;
+        shown = true;
+        window.removeEventListener('scroll', onScroll);
+        // Not over the page's own launch-list section
+        var inline = document.getElementById('notify');
+        if (inline) {
+          var r = inline.getBoundingClientRect();
+          if (r.top < window.innerHeight && r.bottom > 0) return;
+        }
+        pop.hidden = false;
+        pop.classList.add('in');
+      };
+      var onScroll = function () {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        if (max > 0 && window.scrollY / max > 0.45) show();
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      setTimeout(show, 20000);
+    }
+    // The page's own launch-list section is in view: put the pop-up away so the two never overlap
+    var inlineSec = document.getElementById('notify');
+    if (inlineSec && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting && !pop.contains(document.activeElement)) hidePop(false);
+      }).observe(inlineSec);
+    }
+  }
 })();
