@@ -12,7 +12,7 @@ CARD=f'''<!doctype html><html><head><style>
 .mark{{display:flex;align-items:flex-end;gap:16px}}.mark img{{height:62px}}.mark b{{font-family:Urbanist;font-weight:800;font-size:46px;line-height:1;color:#9CBA3D;margin-bottom:9px}}
 .p{{margin-top:72px;padding:28px;background:#fff;border-radius:6px;box-shadow:16px 16px 0 #9CBA3D}}.p img{{display:block;width:600px;height:600px}}
 h1{{margin-top:84px;font-family:Urbanist;font-weight:800;font-size:64px;line-height:1.05;text-align:center}}
-p{{margin-top:22px;font-size:30px;color:#B9C0D4}}
+p{{margin-top:22px;font-size:30px;color:#D2D8E3}}
 </style></head><body><div class="c"><div class="mark"><img src="{P}assets/airheads-logo-white.svg"><b>Lite</b></div>
 <div class="p"><img src="{svg}" alt=""></div><h1>Scan to get Airheads Lite</h1><p>lite.airheads.app/get</p></div></body></html>'''
 async def main():

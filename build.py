@@ -484,7 +484,7 @@ TRADES = [
 ]
 TRADE_FAQ = [
     ('Is Airheads Lite a job management app?',
-     'No. Lite is a CRM: it keeps your customers, follow-ups, diary and deals in one place, so nobody waiting on a quote or a call back is forgotten. It does not write quotes or invoices, so keep using your quoting or invoicing app alongside it.'),
+     'Lite is a CRM: it keeps your customers, follow-ups, diary and deals in one place, so nobody waiting on a quote or a call back is forgotten. It does not write quotes or invoices at the moment, so for now keep using your quoting or invoicing app alongside it. We keep adding to Lite based on what people ask for, so if there is something you need, tap Suggest a feature in the app.'),
     ('Does it work with WhatsApp?',
      'Yes. Tap WhatsApp on a contact or follow-up and Lite opens a chat with that customer in your own WhatsApp. Scout can also write a message for you to check and send yourself. Lite never sends anything on its own.'),
     ('Does it work without a signal?',
@@ -542,8 +542,8 @@ def trades_page(css, js):
 
 <section class="wrap isnt" aria-labelledby="isnt-h">
 <div>
-<h2 id="isnt-h" class="h2">A CRM, not another job sheet</h2>
-<p class="intro muted">Lite does not write quotes or invoices. Keep the app you use for those. Lite makes sure the customers behind them are never forgotten.</p>
+<h2 id="isnt-h" class="h2">Works alongside the apps you already use</h2>
+<p class="intro muted">Lite is built around your customers. For now, keep the app you use for quotes and invoices, and let Lite make sure the people behind them are never forgotten. We keep adding to Lite based on what people ask for, so tell us what you need with Suggest a feature in the app.</p>
 </div>
 {ticklist(["Customers, leads and suppliers in one list, picked from your phone", "A follow-up on every job, with reminders", "A diary with week and month views", "Every quote tracked from enquiry to won", "Your records stored in the UK, and exportable any time"], "ticklist top")}
 </section>

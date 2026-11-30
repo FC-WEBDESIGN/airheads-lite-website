@@ -1,5 +1,5 @@
 /* Airheads Lite website. One stylesheet for every page.
-   Colours: navy #0C1926, off-white #F1F3EE, slate #4A5166, lime #9CBA3D, mist #B9C0D4, panel #24364A.
+   Colours: navy #0C1926, off-white #F1F3EE, slate #4A5166, lime #9CBA3D, mist #B9C0D4 (borders), light grey text on dark #D2D8E3, panel #24364A.
    Desktop layout follows the approved 1440px boards; under 900px it follows the approved phone board. */
 @font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Urbanist;src:url(/fonts/urbanist.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -17,7 +17,7 @@ b{font-weight:700}
 .wrap{max-width:1264px;margin:0 auto;padding:0 32px}
 .muted{color:#4A5166}
 .dark{background:#0C1926;color:#FFFFFF}
-.dark .muted,.mist{color:#B9C0D4}
+.dark .muted,.mist{color:#D2D8E3}
 .nolink{text-decoration:none}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip{position:absolute;left:16px;top:-80px;z-index:20;padding:12px 18px;background:#9CBA3D;color:#0C1926;border:2px solid #0C1926;border-radius:6px;font-weight:700;text-decoration:none}
@@ -84,7 +84,7 @@ b{font-weight:700}
 .scoutbar img{height:28px;width:auto;aspect-ratio:116.5/109.75}
 .scoutbar div{flex:1}
 .scoutbar .n{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:14px}
-.scoutbar .l{font-size:11px;color:#B9C0D4}
+.scoutbar .l{font-size:11px;color:#D2D8E3}
 .scoutbar .go{width:30px;height:30px;background:#9CBA3D;border-radius:6px}
 
 /* sections */
@@ -136,7 +136,7 @@ b{font-weight:700}
 .plan h3{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:36px;line-height:1.1}
 .plan .price{margin-top:14px;font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:44px;line-height:1}
 .plan .per{margin-top:8px;color:#4A5166}
-.plan.pro .per{color:#B9C0D4}
+.plan.pro .per{color:#D2D8E3}
 .plan .ticklist{margin-top:22px;gap:12px}
 .plan .ticklist li{gap:12px}
 
