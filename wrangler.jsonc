@@ -14,5 +14,8 @@
     "run_worker_first": true
   },
   // Cloudflare Email Sending, used only to deliver account deletion requests to the Airheads inbox.
-  "send_email": [{ "name": "EMAIL" }]
+  "send_email": [{ "name": "EMAIL" }],
+  // Brevo launch list (not secret): list #3 "Airheads Lite launch list" and template #1, the double opt-in
+  // confirmation email. The Brevo API key is a secret, set in Cloudflare as BREVO_API_KEY, never in this file.
+  "vars": { "BREVO_LIST_ID": "3", "BREVO_DOI_TEMPLATE_ID": "1" }
 }

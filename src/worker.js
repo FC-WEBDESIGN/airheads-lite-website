@@ -52,8 +52,8 @@ async function deleteRequest(request, env) {
 
 // Launch list: adds the person to the Brevo list through Brevo's double opt-in, so they only join
 // after tapping the link in Brevo's confirmation email. Brevo keeps the record of when they confirmed.
-// Set on the Worker in Cloudflare (Settings > Variables and secrets), never in this file:
-//   BREVO_API_KEY (secret), BREVO_LIST_ID, BREVO_DOI_TEMPLATE_ID
+// BREVO_LIST_ID and BREVO_DOI_TEMPLATE_ID are in wrangler.jsonc. BREVO_API_KEY is a secret, set on the Worker in
+// Cloudflare (Settings > Variables and secrets), never in this file or the repository.
 async function notify(request, env) {
   if (request.method !== 'POST') return json({ ok: false }, 405);
   let data;
