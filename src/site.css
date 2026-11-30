@@ -235,6 +235,12 @@ label{display:block;font-size:15px;font-weight:600}
 .legal table{width:100%;border-collapse:collapse;background:#FFFFFF;border:1.5px solid #0C1926;font-size:16px}
 .legal th{padding:12px 14px;text-align:left;font-weight:700;background:#F1F3EE}
 .legal td{padding:12px 14px;border-top:1px solid #D8DCD3;vertical-align:top}
+.legal-top.page{padding-bottom:0}
+.legal-top+.side-layout{padding-top:56px}
+.legal .table-scroll{overflow-x:auto;margin-top:14px}
+.legal .table-scroll table{margin-top:0}
+.legal article section+section>h2:first-child{margin-top:56px}
+.legal article ol{margin-top:14px;padding-left:24px;list-style:decimal;display:grid;gap:6px}
 
 /* tablet */
 @media(max-width:1180px){
@@ -371,6 +377,14 @@ label{display:block;font-size:15px;font-weight:600}
   .legal h2{font-size:26px;margin-top:40px}
   .legal table{font-size:15px}
   .legal th,.legal td{padding:10px}
+  .legal-top+.side-layout{padding-top:32px}
+  .legal .table-scroll table{border:0;background:none}
+  .legal .table-scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .legal .table-scroll tr{display:block;background:#FFFFFF;border:1.5px solid #0C1926;padding:12px 14px}
+  .legal .table-scroll tr+tr{margin-top:10px}
+  .legal .table-scroll td{display:block;padding:0;border:0}
+  .legal .table-scroll td+td{margin-top:10px}
+  .legal .table-scroll td::before{content:attr(data-label);display:block;font-weight:700;font-size:14px;color:#24364A}
 }
 /* CRM for trades page */
 .fixes{padding-top:200px;padding-bottom:100px}

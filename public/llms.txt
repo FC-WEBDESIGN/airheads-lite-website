@@ -21,6 +21,7 @@ Key facts:
 - [CRM for trades](https://lite.airheads.app/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades
 - [Airheads Lite help centre](https://lite.airheads.app/help): 48 answers about every part of the app
 - [Delete your Airheads Lite account](https://lite.airheads.app/delete-account): how to delete an account and what is kept
+- [Privacy policy](https://lite.airheads.app/privacy-policy): what Airheads Lite collects, why, who it is shared with and your rights
 
 ## Help centre topics
 

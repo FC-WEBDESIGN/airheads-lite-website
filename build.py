@@ -13,25 +13,28 @@ import datetime, hashlib, html, json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'content'))
 from help_content import HELP, REPLY  # noqa: E402
+import privacy_content  # noqa: E402
 
 PUB = os.path.join(HERE, 'public')
 SITE = 'https://lite.airheads.app'
 DATE = sys.argv[1] if len(sys.argv) > 1 else datetime.date.today().isoformat()
 YEAR = DATE[:4]
 CONFIG = {
-    # Turn on once Adam has approved the privacy policy and terms of use drafts and their pages are built.
-    'legal_live': False,
+    # The privacy policy page. Approved by Adam on 30 November 2026 (content/privacy_content.py).
+    'privacy_live': True,
+    # The terms of use page. Turn on once Adam has approved the terms of use draft and its page is built.
+    'terms_live': False,
     # Turn on once Adam approves the CRM for trades page. Until then it is built to ./preview only.
     'trades_live': True,
     # The "tell me when it launches" sign-up (pop-up, home page section and thanks page).
-    # Needs legal_live (it links to the privacy policy) and the Brevo settings on the Worker.
+    # Needs privacy_live (it links to the privacy policy) and the Brevo settings on the Worker.
     # NOTIFY_PREVIEW=1 builds it for a local look without turning it on.
     'notify_live': False,
 }
 if os.environ.get('NOTIFY_PREVIEW') == '1':
     CONFIG['notify_live'] = True
-if CONFIG['notify_live'] and not CONFIG['legal_live'] and os.environ.get('NOTIFY_PREVIEW') != '1':
-    sys.exit('notify_live needs legal_live: the sign-up links to the privacy policy.')
+if CONFIG['notify_live'] and not CONFIG['privacy_live']:
+    sys.exit('notify_live needs privacy_live: the sign-up links to the privacy policy.')
 
 # The words people agree to. Change NOTIFY_CONSENT_VERSION whenever NOTIFY_CONSENT changes.
 NOTIFY_CONSENT = 'Yes, email me when Airheads Lite launches, and with occasional news about it. I can unsubscribe at any time.'
@@ -142,8 +145,10 @@ SOCIAL_ICONS = '<a href="https://www.youtube.com/@airheadsapp" aria-label="Airhe
 
 def footer():
     links = []
-    if CONFIG['legal_live']:
-        links += [('/privacy-policy', 'Privacy policy'), ('/terms', 'Terms of use')]
+    if CONFIG['privacy_live']:
+        links += [('/privacy-policy', 'Privacy policy')]
+    if CONFIG['terms_live']:
+        links += [('/terms', 'Terms of use')]
     if CONFIG['trades_live']:
         links += [('/crm-for-trades', 'CRM for trades')]
     links += [('/help', 'Help centre'), ('/delete-account', 'Delete your account'), ('mailto:hello@airheads.app', 'hello@airheads.app')]
@@ -524,6 +529,32 @@ def delete_page(css, js):
     return document('/delete-account', title, desc, body, schema, css=css, js=js)
 
 
+# ---------------------------------------------------------------- privacy policy
+def privacy_page(css, js):
+    P = privacy_content
+    secs = ''.join(f'<section id="{k}" aria-labelledby="{k}-h"><h2 id="{k}-h">{t}</h2>{h}</section>' for k, t, h in P.SECTIONS)
+    toc = ''.join(f'<li><a href="#{k}">{t}</a></li>' for k, t, _ in P.SECTIONS)
+    body = f'''{small_header()}
+<main id="main">
+<div class="wrap page legal-top">
+<h1 class="d">Airheads Lite privacy policy</h1>
+<p class="stand muted">How we look after your information when you use the Airheads Lite app and this website. In effect from {P.EFFECTIVE}.</p>
+</div>
+<div class="wrap side-layout legal">
+<nav class="toc" aria-label="Sections of this policy"><p>On this page</p><ul>{toc}</ul></nav>
+<article>{secs}</article>
+</div>
+</main>
+{footer()}'''
+    title = 'Privacy Policy | Airheads Lite CRM App'
+    desc = ('How Airheads Lite looks after your information: what the CRM app collects, how Scout uses AI, '
+            'who we share data with, where it is stored in the UK, and your rights.')
+    url = SITE + '/privacy-policy'
+    extra = {'datePublished': P.EFFECTIVE_ISO, 'dateModified': P.EFFECTIVE_ISO, 'publisher': {'@id': ORG['@id']}}
+    schema = [ORG, WEBSITE, APP] + webpage(url, title, desc, [('Airheads Lite', SITE + '/'), ('Privacy policy', url)], extra)
+    return document('/privacy-policy', title, desc, body, schema, css=css, js=js)
+
+
 # ---------------------------------------------------------------- CRM for trades
 TRADE_FIXES = [
     ('Quotes go cold', 'You price a job, send it, then the week takes over and nobody chases it.',
@@ -662,7 +693,8 @@ def seo_files(pages, n_help):
         f'Allow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
     topics = '\n'.join(f'- [{t}]({SITE}/help#{k}): {len(qs)} answers' for k, t, qs in HELP)
     trades = (f'- [CRM for trades]({SITE}/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades\n' if CONFIG['trades_live'] else '')
-    legal = (f'- [Privacy policy]({SITE}/privacy-policy)\n- [Terms of use]({SITE}/terms)\n' if CONFIG['legal_live'] else '')
+    legal = ((f'- [Privacy policy]({SITE}/privacy-policy): what Airheads Lite collects, why, who it is shared with and your rights\n' if CONFIG['privacy_live'] else '') +
+             (f'- [Terms of use]({SITE}/terms)\n' if CONFIG['terms_live'] else ''))
     open(os.path.join(PUB, 'llms.txt'), 'w').write(f'''# Airheads Lite
 
 > {APP_DESC} It is made by Airheads, part of Full Circle Website Design Ltd, registered in England and Wales.
@@ -697,6 +729,10 @@ def check(pages):
     files = {'/': 'index.html', '/help': 'help.html', '/delete-account': 'delete-account.html', '/404': '404.html'}
     if CONFIG['trades_live']:
         files['/crm-for-trades'] = 'crm-for-trades.html'
+    if CONFIG['privacy_live']:
+        files['/privacy-policy'] = 'privacy-policy.html'
+    if CONFIG['notify_live']:
+        files['/launch-list-thanks'] = 'launch-list-thanks.html'
     problems = []
     ids = {}
     for p, f in files.items():
@@ -708,14 +744,12 @@ def check(pages):
             if plain(h).endswith('.'):
                 problems.append(f'{f}: heading ends in a full stop: {plain(h)}')
         for src in re.findall(r'(?:src|href)="(/[^"#?]*)', s):
-            if src in files or src == '/' or (src == '/privacy-policy' and os.environ.get('NOTIFY_PREVIEW') == '1'):
+            if src in files or src == '/':
                 continue
             if not os.path.exists(PUB + src):
                 problems.append(f'{f}: missing {src}')
         for target, frag in re.findall(r'href="(/[^"#]*)?#([^"]+)"', s):
             page = target or p
-            if page == '/privacy-policy' and os.environ.get('NOTIFY_PREVIEW') == '1':
-                continue
             if frag not in ids.get(page, set()):
                 problems.append(f'{f}: link to #{frag} on {page} has nothing to land on')
     if problems:
@@ -742,8 +776,13 @@ def main():
     else:
         os.makedirs(os.path.join(HERE, 'preview'), exist_ok=True)
         open(os.path.join(HERE, 'preview', 'crm-for-trades.html'), 'w').write(trades)
+    privacy = os.path.join(PUB, 'privacy-policy.html')
+    if CONFIG['privacy_live']:
+        open(privacy, 'w').write(privacy_page(css, js))
+    elif os.path.exists(privacy):
+        os.remove(privacy)
     pages = ['/', '/help', '/delete-account'] + (['/crm-for-trades'] if CONFIG['trades_live'] else []) + \
-        (['/privacy-policy', '/terms'] if CONFIG['legal_live'] else [])
+        (['/privacy-policy'] if CONFIG['privacy_live'] else []) + (['/terms'] if CONFIG['terms_live'] else [])
     seo_files(pages, n_help)
     check(pages)
     print(f'Built {len(pages)} pages and 404 for {DATE}. Help centre answers: {n_help}.')
