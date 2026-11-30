@@ -9,6 +9,7 @@ The website for the Airheads Lite phone app, at lite.airheads.app, served by a C
 - `src/site.css` and `src/site.js` are copied into `public/assets/` with a fingerprint in the name, so visitors always get the latest version.
 - `src/worker.js` handles the two things a plain page cannot: the delete-your-account form (`/api/delete-request`) and the `/get` link used by the QR code.
 - `tools/make_images.py` draws the share image and the home-screen icon. Run it only when that artwork changes.
+- `marketing/qr/` holds the branded QR code (SVG for print, PNG, and a 1080 by 1350 card for posts). It points to https://lite.airheads.app/get and is redrawn with `tools/make_qr.py marketing/qr` then `tools/render_qr.py`. These files are not part of the website.
 - `public/` is the built site. It is committed, so Cloudflare needs no build step.
 
 ## Changing the site
