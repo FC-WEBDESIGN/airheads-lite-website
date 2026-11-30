@@ -145,6 +145,16 @@ def webpage(url, name, desc, crumbs=None, extra=None):
     return nodes
 
 
+def new_tab(markup):
+    """Any link that leaves lite.airheads.app opens in a new tab, so the visitor never loses this site."""
+    def fix(m):
+        tag, href = m.group(0), m.group(2)
+        if href.startswith(SITE) or ' target=' in tag:
+            return tag
+        return f'<a{m.group(1)}href="{href}" target="_blank" rel="noopener"{m.group(3)}>'
+    return re.sub(r'<a\b([^>]*?)\bhref="(https?://[^"]+)"([^>]*)>', fix, markup)
+
+
 def document(path, title, desc, body, schema=None, noindex=False, css='', js=''):
     url = SITE + path
     tags = [f'<title>{html.escape(title)}</title>',
@@ -185,7 +195,7 @@ def document(path, title, desc, body, schema=None, noindex=False, css='', js='')
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-{body}
+{new_tab(body)}
 </body>
 </html>
 '''
