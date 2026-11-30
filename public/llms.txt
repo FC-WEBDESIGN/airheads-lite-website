@@ -17,7 +17,7 @@ Key facts:
 
 ## Pages
 
-- [CRM App for Small Businesses Run From a Phone](https://lite.airheads.app/): what Airheads Lite does, Scout, plans and prices
+- [Simple AI CRM App for Small Businesses](https://lite.airheads.app/): what Airheads Lite does, Scout, plans and prices
 - [Airheads Lite help centre](https://lite.airheads.app/help): 48 answers about every part of the app
 - [Delete your Airheads Lite account](https://lite.airheads.app/delete-account): how to delete an account and what is kept
 

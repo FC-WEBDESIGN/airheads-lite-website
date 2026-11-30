@@ -331,7 +331,7 @@ def home(css, js):
 </section>
 </main>
 {footer()}'''
-    title = 'CRM App for Small Businesses Run From a Phone | Airheads Lite'
+    title = 'Simple AI CRM App for Small Businesses | Airheads Lite'
     desc = ('Airheads Lite is the CRM app for small businesses run from a phone: customers, follow-ups, diary and '
             'deals in one place, with Scout to do the admin. Free plan.')
     url = SITE + '/'
@@ -499,7 +499,7 @@ Key facts:
 
 ## Pages
 
-- [CRM App for Small Businesses Run From a Phone]({SITE}/): what Airheads Lite does, Scout, plans and prices
+- [Simple AI CRM App for Small Businesses]({SITE}/): what Airheads Lite does, Scout, plans and prices
 - [Airheads Lite help centre]({SITE}/help): {n_help} answers about every part of the app
 - [Delete your Airheads Lite account]({SITE}/delete-account): how to delete an account and what is kept
 {legal}
