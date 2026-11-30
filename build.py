@@ -21,6 +21,8 @@ YEAR = DATE[:4]
 CONFIG = {
     # Turn on once Adam has approved the privacy policy and terms of use drafts and their pages are built.
     'legal_live': False,
+    # Turn on once Adam approves the CRM for trades page. Until then it is built to ./preview only.
+    'trades_live': False,
 }
 
 # ---------------------------------------------------------------- shared pieces
@@ -82,6 +84,8 @@ def footer():
     links = []
     if CONFIG['legal_live']:
         links += [('/privacy-policy', 'Privacy policy'), ('/terms', 'Terms of use')]
+    if CONFIG['trades_live']:
+        links += [('/crm-for-trades', 'CRM for trades')]
     links += [('/help', 'Help centre'), ('/delete-account', 'Delete your account'), ('mailto:hello@airheads.app', 'hello@airheads.app')]
     li = ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in links)
     return f'''<footer class="dark">
@@ -457,6 +461,109 @@ def delete_page(css, js):
     return document('/delete-account', title, desc, body, schema, css=css, js=js)
 
 
+# ---------------------------------------------------------------- CRM for trades
+TRADE_FIXES = [
+    ('Quotes go cold', 'You price a job, send it, then the week takes over and nobody chases it.',
+     'Every quote gets a follow-up date, and Today puts the overdue ones at the top.'),
+    ('Notes on the back of your hand', 'Writing up a visit with cold or dirty hands, standing in a driveway, does not happen.',
+     'Tap and talk. Scout writes the note, books the next visit and moves the job on.'),
+    ('No signal on site', 'Lofts, basements and new builds are where apps give up.',
+     'Lite keeps a copy on your phone and catches up when you are back online.'),
+    ('Customers in five places', 'Some in WhatsApp, some in texts, some in a notebook in the van.',
+     'One timeline per customer, with call, text, email and WhatsApp a tap away.'),
+]
+TRADES = [
+    ('Plumbers and heating engineers', '&ldquo;Boiler service for Mrs Ahmed again next March&rdquo;', 'A follow-up for next March, with a reminder'),
+    ('Electricians', '&ldquo;Tom wants the rewire quote by Friday&rdquo;', 'A deal at Quote requested, and a follow-up for Thursday'),
+    ('Builders and roofers', '&ldquo;Survey at the Coles&rsquo; on Tuesday at 10&rdquo;', 'A diary visit linked to Sarah Cole'),
+    ('Decorators', '&ldquo;Priya liked the samples, chase her Monday&rdquo;', 'A note on Priya&rsquo;s timeline and a follow-up'),
+    ('Landscapers and gardeners', '&ldquo;New lead, Gary Pike, patio and fencing&rdquo;', 'A new contact with a deal at Enquiry'),
+    ('Cleaners', '&ldquo;Ruth wants a fortnightly clean from the 8th&rdquo;', 'A note, and a diary visit for the 8th'),
+    ('Locksmiths', '&ldquo;Fitted new locks for Helen, all paid&rdquo;', 'The job moved to Won, with a note'),
+    ('Joiners and kitchen fitters', '&ldquo;Kitchen at Dave&rsquo;s is worth about four grand&rdquo;', 'The deal updated to &pound;4,000'),
+]
+TRADE_FAQ = [
+    ('Is Airheads Lite a job management app?',
+     'No. Lite is a CRM: it keeps your customers, follow-ups, diary and deals in one place, so nobody waiting on a quote or a call back is forgotten. It does not write quotes or invoices, so keep using your quoting or invoicing app alongside it.'),
+    ('Does it work with WhatsApp?',
+     'Yes. Tap WhatsApp on a contact or follow-up and Lite opens a chat with that customer in your own WhatsApp. Scout can also write a message for you to check and send yourself. Lite never sends anything on its own.'),
+    ('Does it work without a signal?',
+     'Yes. Lite keeps a copy of your records on your phone, so you can add, change and tick things off with no signal. Your changes are sent when you are back online. Scout needs a connection, because it works on our server.'),
+    ('How much does it cost?',
+     'The free plan holds up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed. Pro is &pound;9.99 a month or &pound;79.99 a year, for up to 10,000 contacts and 300 Scout actions a month.'),
+]
+
+
+def trades_page(css, js):
+    cells = ''.join(f'<span style="animation-delay:{d}s"></span>' for d in DELAYS)
+    phone = f"""<div class="phone" aria-hidden="true"><div class="screen">
+<p class="t">Today</p>
+<p class="date">Thursday 3 December</p>
+<p class="sub">Overdue</p>
+{fu("Tom Reid", "Was due Monday", "Chase the loft conversion quote", True)}
+<p class="sub">Follow-ups today</p>
+{fu("Sarah Cole", "10:00", "Survey for the bathroom refit")}
+<div class="scoutbar"><img class="breathe" src="{HELM_W}" alt="" width="30" height="28"><div><p class="n">Tell Scout</p><p class="l">22 actions left this month</p></div><span class="go"></span></div>
+</div></div>"""
+    fixes = ''.join(f'<li><h3>{a}</h3><p class="was">{b}</p><p class="now">{TICK}<span>{c}</span></p></li>' for a, b, c in TRADE_FIXES)
+    trades = ''.join(f'<li><h3>{a}</h3><p class="spoken">{b}</p><p class="becomes">{c}</p></li>' for a, b, c in TRADES)
+    faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(TRADE_FAQ))
+    body = f"""<header class="hero dark">
+<div class="ticks" aria-hidden="true">{cells}</div>
+<div class="wrap">
+{nav("/")}
+<div class="hero-grid">
+<div class="hero-copy" id="main">
+<h1 class="d">A simple CRM for trades, made for the van, not the office</h1>
+<p class="lead mist">Airheads Lite keeps every customer, visit and quote you are waiting on in your pocket. Say what happened after a job and Scout, the built-in AI assistant, does the admin.</p>
+<div class="hero-cta">
+<a class="btn" href="/#pricing">Get Airheads Lite</a>
+<p class="mist">Free for up to 50 contacts.<br> Coming soon to iPhone and Android.</p>
+</div>
+</div>
+<div class="phone-slot">{phone}</div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="wrap fixes" aria-labelledby="fix-h">
+<h2 id="fix-h" class="h2">Where trades lose work, and how Lite stops it</h2>
+<ul>{fixes}</ul>
+</section>
+
+<section class="trade-grid-wrap" aria-labelledby="trades-h">
+<div class="wrap">
+<h2 id="trades-h" class="h2">Say it like you would to a mate</h2>
+<p class="intro muted">Whatever the trade, you talk and Scout gets the admin ready for you to check. A few examples from a working week.</p>
+<ul class="trade-grid">{trades}</ul>
+</div>
+</section>
+
+<section class="wrap isnt" aria-labelledby="isnt-h">
+<div>
+<h2 id="isnt-h" class="h2">A CRM, not another job sheet</h2>
+<p class="intro muted">Lite does not write quotes or invoices. Keep the app you use for those. Lite makes sure the customers behind them are never forgotten.</p>
+</div>
+{ticklist(["Customers, leads and suppliers in one list, picked from your phone", "A follow-up on every job, with reminders", "A diary with week and month views", "Every quote tracked from enquiry to won", "Your records stored in the UK, and exportable any time"], "ticklist top")}
+</section>
+
+<section class="wrap faq" aria-labelledby="faq-h">
+<h2 id="faq-h" class="h2">Questions trades ask</h2>
+<div class="qs">{faq}</div>
+<p class="more">More answers in the <a href="/help">Airheads Lite help centre</a>, or see the <a href="/#pricing">plans and prices</a>.</p>
+</section>
+</main>
+{footer()}"""
+    title = 'CRM for Trades: Simple App for Tradespeople | Airheads Lite'
+    desc = ('A simple CRM for trades that runs on your phone: customers, follow-ups, diary and quotes you are '
+            'chasing, with an AI assistant to do the admin. Free plan.')
+    url = SITE + '/crm-for-trades'
+    schema = [ORG, WEBSITE, APP] + webpage(url, title, desc, [('Airheads Lite', SITE + '/'), ('CRM for trades', url)]) + \
+        [faq_schema(url, [(q, plain(a)) for q, a in TRADE_FAQ])]
+    return document('/crm-for-trades', title, desc, body, schema, css=css, js=js)
+
+
 def not_found(css, js):
     body = f'''{small_header()}
 <main id="main" class="wrap page" style="min-height:50vh">
@@ -512,6 +619,8 @@ Key facts:
 # ---------------------------------------------------------------- checks
 def check(pages):
     files = {'/': 'index.html', '/help': 'help.html', '/delete-account': 'delete-account.html', '/404': '404.html'}
+    if CONFIG['trades_live']:
+        files['/crm-for-trades'] = 'crm-for-trades.html'
     problems = []
     ids = {}
     for p, f in files.items():
@@ -544,7 +653,14 @@ def main():
     open(os.path.join(PUB, 'help.html'), 'w').write(page)
     open(os.path.join(PUB, 'delete-account.html'), 'w').write(delete_page(css, js))
     open(os.path.join(PUB, '404.html'), 'w').write(not_found(css, js))
-    pages = ['/', '/help', '/delete-account'] + (['/privacy-policy', '/terms'] if CONFIG['legal_live'] else [])
+    trades = trades_page(css, js)
+    if CONFIG['trades_live']:
+        open(os.path.join(PUB, 'crm-for-trades.html'), 'w').write(trades)
+    else:
+        os.makedirs(os.path.join(HERE, 'preview'), exist_ok=True)
+        open(os.path.join(HERE, 'preview', 'crm-for-trades.html'), 'w').write(trades)
+    pages = ['/', '/help', '/delete-account'] + (['/crm-for-trades'] if CONFIG['trades_live'] else []) + \
+        (['/privacy-policy', '/terms'] if CONFIG['legal_live'] else [])
     seo_files(pages, n_help)
     check(pages)
     print(f'Built {len(pages)} pages and 404 for {DATE}. Help centre answers: {n_help}.')

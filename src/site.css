@@ -331,4 +331,36 @@ label{display:block;font-size:15px;font-weight:600}
   .legal table{font-size:15px}
   .legal th,.legal td{padding:10px}
 }
+/* CRM for trades page */
+.fixes{padding-top:200px;padding-bottom:100px}
+.fixes ul{margin-top:40px;border-bottom:1.5px solid #0C1926}
+.fixes li{display:grid;grid-template-columns:300px 1fr 1fr;gap:40px;padding:26px 0;border-top:1.5px solid #0C1926;align-items:start}
+.fixes h3{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:24px;line-height:1.2}
+.fixes .was{font-size:17px;color:#4A5166}
+.fixes .now{display:flex;gap:14px;align-items:flex-start;font-size:17px;font-weight:600}
+.trade-grid-wrap{background:#FFFFFF;border-top:1.5px solid #0C1926;border-bottom:1.5px solid #0C1926;padding:100px 0 110px}
+.trade-grid{margin-top:40px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.trade-grid li{display:flex;flex-direction:column;padding:22px;background:#F1F3EE;border:1.5px solid #0C1926;border-radius:6px;box-shadow:5px 5px 0 #0C1926}
+.trade-grid h3{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:19px;line-height:1.2}
+.trade-grid .spoken{margin-top:14px;padding:12px 14px;background:#0C1926;color:#FFFFFF;border-radius:6px;font-size:16px;line-height:1.4}
+.trade-grid .becomes{margin-top:12px;padding-left:14px;border-left:3px solid #9CBA3D;font-size:15px;color:#24364A}
+.isnt{padding-top:110px;padding-bottom:40px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.isnt .ticklist{gap:18px;padding-top:8px}
+@media(max-width:1180px){
+  .fixes li{grid-template-columns:220px 1fr 1fr;gap:28px}
+  .trade-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:899px){
+  .fixes{padding-top:150px;padding-bottom:52px}
+  .fixes ul{margin-top:22px}
+  .fixes li{display:block;padding:18px 0}
+  .fixes h3{font-size:20px}
+  .fixes .was{margin-top:6px;font-size:16px}
+  .fixes .now{margin-top:10px;gap:12px;font-size:16px}
+  .trade-grid-wrap{padding:52px 0 60px}
+  .trade-grid{margin-top:24px;margin-right:6px;grid-template-columns:1fr;gap:18px}
+  .isnt{padding-top:52px;padding-bottom:10px;display:block}
+  .isnt .ticklist{margin-top:20px;gap:14px;font-size:16px}
+}
+
 .foot-addr{display:none}
