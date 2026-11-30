@@ -5,7 +5,7 @@
 @font-face{font-family:Urbanist;src:url(/fonts/urbanist.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:88px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:#F1F3EE;color:#0C1926;font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-size:18px;line-height:1.45}
 h1,h2,h3,p,ul,ol,figure{margin:0}
@@ -41,6 +41,12 @@ b{font-weight:700}
 .mark{display:flex;align-items:flex-end;gap:9px;text-decoration:none}
 .mark img{height:28px;width:auto;aspect-ratio:483.23/109.75}
 .mark span{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:21px;line-height:1;color:#9CBA3D;margin-bottom:4px}
+.bar{position:fixed;top:0;left:0;right:0;z-index:10;color:#FFFFFF}
+.bar :focus-visible{outline-color:#9CBA3D}
+.bar.solid,.no-js .bar{background:#0C1926;box-shadow:0 1.5px 0 #24364A}
+.bar.solid .nav{height:64px}
+.hero,.head-space{padding-top:88px}
+@media(prefers-reduced-motion:no-preference){.bar{transition:background-color .2s,box-shadow .2s}.bar .nav{transition:height .2s}}
 .nav{position:relative;z-index:2;display:flex;align-items:center;gap:36px;height:88px;font-size:16px}
 .nav .grow{flex:1}
 .navlinks{display:flex;gap:36px}
@@ -193,7 +199,7 @@ label{display:block;font-size:15px;font-weight:600}
 .topics .d{font-size:20px}
 .topics .c{font-size:15px;color:#4A5166}
 .side-layout{padding-top:72px;padding-bottom:90px;display:grid;grid-template-columns:280px 1fr;gap:80px;align-items:start}
-.toc{position:sticky;top:24px;font-size:15px}
+.toc{position:sticky;top:88px;font-size:15px}
 .toc>p{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:17px}
 .toc ul{margin-top:12px}
 .toc a{display:block;padding:7px 0 7px 14px;border-left:2px solid #D8DCD3;text-decoration:none}
@@ -243,10 +249,13 @@ label{display:block;font-size:15px;font-weight:600}
 @media(max-width:899px){
   body{font-size:17px}
   .wrap{padding:0 20px}
+  html{scroll-padding-top:80px}
+  .hero,.head-space{padding-top:72px}
+  .bar.solid .nav{height:60px}
   .nav{height:72px;justify-content:space-between;gap:0}
   .nav .grow{display:none}
   .js .menu{display:block}
-  .js .navlinks{display:none;position:absolute;top:72px;left:-20px;right:-20px;padding:8px 20px 20px;background:#0C1926;border-bottom:1.5px solid #24364A;flex-direction:column;gap:0}
+  .js .navlinks{display:none;position:absolute;top:100%;left:-20px;right:-20px;padding:8px 20px 20px;background:#0C1926;border-bottom:1.5px solid #24364A;flex-direction:column;gap:0}
   .js .nav.open .navlinks{display:flex}
   .navlinks a{display:block;padding:12px 0;font-size:18px}
   .no-js .navlinks{flex-wrap:wrap;gap:16px}

@@ -4,14 +4,23 @@
   root.classList.remove('no-js');
   root.classList.add('js');
 
+  // Header bar: fixed at the top, solid navy once the page has scrolled or the phone menu is open
+  var bar = document.getElementById('bar');
+  var setBar = function () {
+    if (bar) bar.classList.toggle('solid', window.scrollY > 8 || bar.querySelector('.nav.open') !== null);
+  };
+  setBar();
+  window.addEventListener('scroll', setBar, { passive: true });
+
   // Phone menu
   var nav = document.querySelector('.nav');
   var menu = document.querySelector('.menu');
   if (nav && menu) {
-    var close = function () { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); };
+    var close = function () { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); setBar(); };
     menu.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+      setBar();
     });
     nav.querySelectorAll('.navlinks a').forEach(function (a) { a.addEventListener('click', close); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { close(); menu.focus(); } });
@@ -30,7 +39,7 @@
       toc.forEach(function (a) { a.classList.remove('here'); a.removeAttribute('aria-current'); });
       links[first].classList.add('here');
       links[first].setAttribute('aria-current', 'true');
-    }, { rootMargin: '0px 0px -60% 0px' });
+    }, { rootMargin: '-88px 0px -60% 0px' });
     Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
 

@@ -76,6 +76,12 @@ def nav(prefix=''):
 </nav>'''
 
 
+def bar(prefix=''):
+    # The header bar stays fixed at the top of the screen. It is see-through over the hero
+    # and turns solid navy, and a little slimmer, once the page scrolls (see site.js).
+    return f'<div class="bar" id="bar"><div class="wrap">{nav(prefix)}</div></div>'
+
+
 ADDRESS = ('Airheads Lite is run by Full Circle Website Design Ltd, 13 Clover Way, Kempston, Bedford MK42 7FZ. '
            'Registered in England and Wales, company number 15867511.')
 
@@ -258,10 +264,10 @@ def home(css, js):
     feat = ''.join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a, b in FEAT)
     faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>'
                   for i, (q, a) in enumerate(HOME_FAQ))
-    body = f'''<header class="hero dark">
+    body = f'''{bar()}
+<header class="hero dark">
 <div class="ticks" aria-hidden="true">{cells}</div>
 <div class="wrap">
-{nav()}
 <div class="hero-grid">
 <div class="hero-copy" id="main">
 <h1 class="d">The CRM app for small businesses run from a phone</h1>
@@ -348,7 +354,7 @@ DELAYS = [round((i * 4.37 + (i * i) % 7 * 0.61) % 9, 1) for i in range(84)]
 
 
 def small_header():
-    return f'<header class="dark"><div class="wrap">{nav("/")}</div></header>'
+    return f'{bar("/")}\n<header class="dark head-space"></header>'
 
 
 # ---------------------------------------------------------------- help centre
@@ -508,10 +514,10 @@ def trades_page(css, js):
     fixes = ''.join(f'<li><h3>{a}</h3><p class="was">{b}</p><p class="now">{TICK}<span>{c}</span></p></li>' for a, b, c in TRADE_FIXES)
     trades = ''.join(f'<li><h3>{a}</h3><p class="spoken">{b}</p><p class="becomes">{c}</p></li>' for a, b, c in TRADES)
     faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(TRADE_FAQ))
-    body = f"""<header class="hero dark">
+    body = f"""{bar("/")}
+<header class="hero dark">
 <div class="ticks" aria-hidden="true">{cells}</div>
 <div class="wrap">
-{nav("/")}
 <div class="hero-grid">
 <div class="hero-copy" id="main">
 <h1 class="d">A simple CRM for trades, made for the van, not the office</h1>
