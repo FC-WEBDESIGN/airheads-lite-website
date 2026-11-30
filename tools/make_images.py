@@ -17,7 +17,7 @@ SHARE = f'''<!doctype html><html><head>{FONTS}<style>
 .g{{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(5,1fr)}}
 .g span{{justify-self:center;align-self:center;width:30px;height:30px;border:1.5px solid;border-radius:6px}}
 .mark{{position:absolute;left:72px;top:64px;display:flex;align-items:flex-end;gap:12px}}
-.mark img{{height:40px}} .mark b{{font-family:Urbanist;font-weight:800;font-size:30px;line-height:1;color:#9CBA3D}}
+.mark img{{height:40px}} .mark b{{font-family:Urbanist;font-weight:800;font-size:30px;line-height:1;color:#9CBA3D;margin-bottom:5px}}
 h1{{position:absolute;left:72px;top:170px;width:640px;font-family:Urbanist;font-weight:800;font-size:66px;line-height:1.02}}
 p{{position:absolute;left:72px;top:440px;width:600px;font-size:26px;line-height:1.35;color:#B9C0D4}}
 .ph{{position:absolute;right:96px;top:84px;width:300px;height:610px;padding:12px;background:#0C1926;border:2px solid #F1F3EE;border-radius:42px;box-shadow:10px 10px 0 #9CBA3D}}

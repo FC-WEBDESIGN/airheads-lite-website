@@ -40,7 +40,7 @@ b{font-weight:700}
 /* wordmark and navigation */
 .mark{display:flex;align-items:flex-end;gap:9px;text-decoration:none}
 .mark img{height:28px;width:auto;aspect-ratio:483.23/109.75}
-.mark span{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:21px;line-height:1;color:#9CBA3D}
+.mark span{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:21px;line-height:1;color:#9CBA3D;margin-bottom:4px}
 .nav{position:relative;z-index:2;display:flex;align-items:center;gap:36px;height:88px;font-size:16px}
 .nav .grow{flex:1}
 .navlinks{display:flex;gap:36px}
