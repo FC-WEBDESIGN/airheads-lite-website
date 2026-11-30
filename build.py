@@ -22,7 +22,7 @@ CONFIG = {
     # Turn on once Adam has approved the privacy policy and terms of use drafts and their pages are built.
     'legal_live': False,
     # Turn on once Adam approves the CRM for trades page. Until then it is built to ./preview only.
-    'trades_live': False,
+    'trades_live': True,
 }
 
 # ---------------------------------------------------------------- shared pieces
