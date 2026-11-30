@@ -18,6 +18,7 @@ Key facts:
 ## Pages
 
 - [Simple AI CRM App for Small Businesses](https://lite.airheads.app/): what Airheads Lite does, Scout, plans and prices
+- [CRM for trades](https://lite.airheads.app/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades
 - [Airheads Lite help centre](https://lite.airheads.app/help): 48 answers about every part of the app
 - [Delete your Airheads Lite account](https://lite.airheads.app/delete-account): how to delete an account and what is kept
 

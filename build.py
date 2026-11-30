@@ -586,6 +586,7 @@ def seo_files(pages, n_help):
         '# Named here so the intent is on record: AI crawlers are welcome.\n' + ''.join(f'User-agent: {b}\n' for b in bots) +
         f'Allow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
     topics = '\n'.join(f'- [{t}]({SITE}/help#{k}): {len(qs)} answers' for k, t, qs in HELP)
+    trades = (f'- [CRM for trades]({SITE}/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades\n' if CONFIG['trades_live'] else '')
     legal = (f'- [Privacy policy]({SITE}/privacy-policy)\n- [Terms of use]({SITE}/terms)\n' if CONFIG['legal_live'] else '')
     open(os.path.join(PUB, 'llms.txt'), 'w').write(f'''# Airheads Lite
 
@@ -607,7 +608,7 @@ Key facts:
 ## Pages
 
 - [Simple AI CRM App for Small Businesses]({SITE}/): what Airheads Lite does, Scout, plans and prices
-- [Airheads Lite help centre]({SITE}/help): {n_help} answers about every part of the app
+{trades}- [Airheads Lite help centre]({SITE}/help): {n_help} answers about every part of the app
 - [Delete your Airheads Lite account]({SITE}/delete-account): how to delete an account and what is kept
 {legal}
 ## Help centre topics
