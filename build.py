@@ -1,0 +1,544 @@
+#!/usr/bin/env python3
+"""Builds the Airheads Lite website into ./public from the approved designs.
+
+Usage: python3 build.py [date of the change, YYYY-MM-DD]
+
+Writes index.html, help.html, delete-account.html and 404.html, plus the stylesheet and
+script with a fingerprint in their names (so browsers fetch a fresh copy after a change),
+sitemap.xml, robots.txt and llms.txt. The builder stops with an error if a link points at a
+page that does not exist, if an image is missing, or if a heading ends in a full stop.
+"""
+import datetime, hashlib, html, json, os, re, shutil, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'content'))
+from help_content import HELP, REPLY  # noqa: E402
+
+PUB = os.path.join(HERE, 'public')
+SITE = 'https://lite.airheads.app'
+DATE = sys.argv[1] if len(sys.argv) > 1 else datetime.date.today().isoformat()
+YEAR = DATE[:4]
+CONFIG = {
+    # Turn on once Adam has approved the privacy policy and terms of use drafts and their pages are built.
+    'legal_live': False,
+}
+
+# ---------------------------------------------------------------- shared pieces
+TICK_SVG = ('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0C1926" '
+            'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>')
+TICK = f'<span class="tick" aria-hidden="true">{TICK_SVG}</span>'
+LOGO_W = '/assets/airheads-logo-white.svg'
+HELM_W = '/assets/airheads-helmet-white.svg'
+HELM_N = '/assets/airheads-helmet.svg'
+EMAIL = '<a href="mailto:hello@airheads.app">hello@airheads.app</a>'
+
+
+def ticklist(items, cls='ticklist'):
+    return f'<ul class="{cls}">' + ''.join(f'<li>{TICK}<span>{t}</span></li>' for t in items) + '</ul>'
+
+
+def plain(s):
+    """Text without tags or entities, for schema and descriptions."""
+    s = re.sub(r'<[^>]+>', '', s)
+    return html.unescape(s).replace(' ', ' ').strip()
+
+
+def slug(s):
+    return re.sub(r'[^a-z0-9]+', '-', plain(s).lower().replace('’', '')).strip('-')
+
+
+def fingerprint(src, name, ext):
+    data = open(os.path.join(HERE, 'src', src), 'rb').read()
+    h = hashlib.sha256(data).hexdigest()[:10]
+    for f in os.listdir(os.path.join(PUB, 'assets')):
+        if re.fullmatch(rf'{name}\.[0-9a-f]{{10}}\.{ext}', f):
+            os.remove(os.path.join(PUB, 'assets', f))
+    out = f'/assets/{name}.{h}.{ext}'
+    open(PUB + out, 'wb').write(data)
+    return out
+
+
+def wordmark():
+    return (f'<a class="mark" href="/" aria-label="Airheads Lite home"><img src="{LOGO_W}" alt="" width="124" height="28">'
+            '<span>Lite</span></a>')
+
+
+def nav(prefix=''):
+    links = [('day', 'How it works'), ('scout', 'Scout'), ('pricing', 'Pricing'), ('questions', 'Questions')]
+    items = ''.join(f'<li><a href="{prefix}#{k}">{t}</a></li>' for k, t in links)
+    return f'''<nav class="nav" aria-label="Main">
+{wordmark()}
+<span class="grow"></span>
+<button class="menu" type="button" aria-expanded="false" aria-controls="navlinks">Menu</button>
+<ul class="navlinks" id="navlinks">{items}</ul>
+</nav>'''
+
+
+ADDRESS = ('Airheads Lite is run by Full Circle Website Design Ltd, 13 Clover Way, Kempston, Bedford MK42 7FZ. '
+           'Registered in England and Wales, company number 15867511.')
+
+
+def footer():
+    links = []
+    if CONFIG['legal_live']:
+        links += [('/privacy-policy', 'Privacy policy'), ('/terms', 'Terms of use')]
+    links += [('/help', 'Help centre'), ('/delete-account', 'Delete your account'), ('mailto:hello@airheads.app', 'hello@airheads.app')]
+    li = ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in links)
+    return f'''<footer class="dark">
+<div class="wrap foot-top">
+<div>{wordmark()}
+<p class="mist">{ADDRESS}</p></div>
+<ul class="foot-links">{li}</ul>
+<p class="foot-addr mist">{ADDRESS}</p>
+</div>
+<div class="wrap"><div class="foot-base-in foot-base mist">
+<p>&copy; {YEAR} Full Circle Website Design Ltd</p>
+<p><a href="https://www.fullcirclewebsitedesign.co.uk/">Website Designed by FCWD</a></p>
+</div></div>
+</footer>'''
+
+
+ORG = {
+    '@type': 'Organization', '@id': 'https://airheads.app/#organization', 'name': 'Airheads',
+    'legalName': 'Full Circle Website Design Ltd', 'url': 'https://airheads.app/',
+    'logo': {'@type': 'ImageObject', 'url': 'https://airheads.app/assets/airheads-logo.png'},
+    'email': 'hello@airheads.app',
+    'identifier': {'@type': 'PropertyValue', 'propertyID': 'Company number, England and Wales', 'value': '15867511'},
+    'address': {'@type': 'PostalAddress', 'streetAddress': '13 Clover Way', 'addressLocality': 'Kempston',
+                'addressRegion': 'Bedford', 'postalCode': 'MK42 7FZ', 'addressCountry': 'GB'},
+}
+WEBSITE = {'@type': 'WebSite', '@id': f'{SITE}/#website', 'name': 'Airheads Lite', 'url': f'{SITE}/',
+           'inLanguage': 'en-GB', 'publisher': {'@id': ORG['@id']}}
+APP_DESC = ('Airheads Lite is a CRM app for small business owners who run their business from their phone. It keeps '
+            'customers, follow-ups, diary and deals in one place, with Scout, an AI assistant, to do the admin.')
+APP = {
+    '@type': 'MobileApplication', '@id': f'{SITE}/#app', 'name': 'Airheads Lite', 'url': f'{SITE}/',
+    'description': APP_DESC, 'operatingSystem': 'iOS, Android', 'applicationCategory': 'BusinessApplication',
+    'image': f'{SITE}/assets/lite-share.png', 'publisher': {'@id': ORG['@id']}, 'inLanguage': 'en-GB',
+    'offers': [
+        {'@type': 'Offer', 'name': 'Free', 'price': '0', 'priceCurrency': 'GBP',
+         'description': 'Up to 50 contacts, 5 open deals and 25 Scout actions a month'},
+        {'@type': 'Offer', 'name': 'Pro, monthly', 'price': '9.99', 'priceCurrency': 'GBP',
+         'description': 'Up to 10,000 contacts, unlimited open deals and 300 Scout actions a month, billed monthly'},
+        {'@type': 'Offer', 'name': 'Pro, yearly', 'price': '79.99', 'priceCurrency': 'GBP',
+         'description': 'Everything in Pro, billed yearly'},
+    ],
+}
+
+
+def faq_schema(url, qa):
+    return {'@type': 'FAQPage', '@id': f'{url}#faq', 'mainEntity': [
+        {'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa]}
+
+
+def webpage(url, name, desc, crumbs=None, extra=None):
+    page = {'@type': 'WebPage', '@id': f'{url}#webpage', 'url': url, 'name': name, 'description': desc,
+            'isPartOf': {'@id': WEBSITE['@id']}, 'about': {'@id': APP['@id']}, 'inLanguage': 'en-GB',
+            'dateModified': DATE}
+    if extra:
+        page.update(extra)
+    nodes = [page]
+    if crumbs:
+        page['breadcrumb'] = {'@id': f'{url}#breadcrumb'}
+        nodes.append({'@type': 'BreadcrumbList', '@id': f'{url}#breadcrumb', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(crumbs)]})
+    return nodes
+
+
+def document(path, title, desc, body, schema=None, noindex=False, css='', js=''):
+    url = SITE + path
+    tags = [f'<title>{html.escape(title)}</title>',
+            f'<meta name="description" content="{html.escape(desc)}">']
+    if noindex:
+        tags.append('<meta name="robots" content="noindex">')
+    else:
+        tags += [f'<link rel="canonical" href="{url}">',
+                 '<meta property="og:type" content="website">',
+                 '<meta property="og:site_name" content="Airheads Lite">',
+                 '<meta property="og:locale" content="en_GB">',
+                 f'<meta property="og:url" content="{url}">',
+                 f'<meta property="og:title" content="{html.escape(title)}">',
+                 f'<meta property="og:description" content="{html.escape(desc)}">',
+                 f'<meta property="og:image" content="{SITE}/assets/lite-share.png">',
+                 '<meta property="og:image:width" content="1200">',
+                 '<meta property="og:image:height" content="630">',
+                 '<meta property="og:image:alt" content="Airheads Lite, the CRM app for small businesses run from a phone">',
+                 '<meta name="twitter:card" content="summary_large_image">']
+    if schema:
+        tags.append('<script type="application/ld+json">' +
+                    json.dumps({'@context': 'https://schema.org', '@graph': schema}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') +
+                    '</script>')
+    head = '\n'.join(tags)
+    return f'''<!doctype html>
+<html lang="en-GB" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{head}
+<meta name="theme-color" content="#0C1926">
+<link rel="icon" href="/assets/airheads-helmet.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{css}">
+<script src="{js}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{body}
+</body>
+</html>
+'''
+
+
+# ---------------------------------------------------------------- home page
+def fu(name, when, what, late=False):
+    return (f'<div class="fu"><div class="fu-top"><span class="fu-box"></span><span class="fu-name">{name}</span>'
+            f'<span class="fu-when{" late" if late else ""}">{when}</span></div><p class="fu-what">{what}</p>'
+            '<div class="fu-btns"><span>Call</span><span>WhatsApp</span></div></div>')
+
+
+PHONE = f'''<div class="phone" aria-hidden="true"><div class="screen">
+<p class="t">Today</p>
+<p class="date">Monday 30 November</p>
+<p class="sub">Overdue</p>
+{fu("Priya Shah", "Was due Friday", "Chase the quote", True)}
+<p class="sub">Follow-ups today</p>
+{fu("Dave Marsh", "14:00", "Call about the kitchen rewire")}
+<div class="scoutbar"><img class="breathe" src="{HELM_W}" alt="" width="30" height="28"><div><p class="n">Tell Scout</p><p class="l">24 actions left this month</p></div><span class="go"></span></div>
+</div></div>'''
+
+DAY = [
+    ('7:45', 'Over breakfast', 'Today shows who to chase first, overdue at the top. Call, text or WhatsApp in one tap.'),
+    ('10:30', 'Straight after a call', '&ldquo;How did it go with Dave?&rdquo; Say it like you would to a colleague. Scout gets the note, the follow-up and the deal update ready.'),
+    ('13:15', 'In a basement with no signal', 'Add a contact, tick off a follow-up, book a visit. Lite saves it on the phone and catches up when you are back online.'),
+    ('18:00', 'Before you clock off', 'Tomorrow&rsquo;s diary and follow-ups are already there, with reminders set for when you need them.'),
+]
+FEAT = [
+    ('Contacts', 'Pick people straight from your phone&rsquo;s address book, or add them by hand. Customers, leads and suppliers, each with their own timeline.'),
+    ('Follow-ups', 'Every job gets a next step and a reminder, so nobody is left waiting for a call back.'),
+    ('Diary', 'A week view of the day laid out, and a month view to see what is coming. Visits and surveys linked to the customer.'),
+    ('Deals', 'From enquiry to quote to won. See what every job is worth and where it stands.'),
+    ('One-tap contact', 'Call, text, email or WhatsApp from the contact, with your own phone apps.'),
+    ('Your data, your way', 'Export everything to spreadsheets at any time. Delete your account from the app whenever you like.'),
+]
+HOME_FAQ = [
+    ('What is Airheads Lite?', 'Airheads Lite is a CRM app for small business owners who run their business from their phone. It keeps your customers, follow-ups, diary and deals in one place, with Scout to do the admin for you.'),
+    ('Is Airheads Lite free?', 'Yes. The free plan holds up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed. Pro is £9.99 a month or £79.99 a year.'),
+    ('Does it work without a signal?', 'Yes. Lite keeps a copy on your phone, so you can add and change things with no signal. Your changes are sent when you are back online.'),
+    ('What happens to what I say to Scout?', 'Scout is only used if you agree to it. What you say or type is sent to our AI provider, Anthropic, to get your changes ready, and nothing is saved until you check it. You can turn Scout off in Settings at any time.'),
+    ('Can I get my data out?', 'Yes. Export everything from Settings as spreadsheets you can open in Excel, Numbers or Google Sheets.'),
+]
+
+
+def plan(name, price, per, rows, pro):
+    return (f'<div class="plan{" pro" if pro else ""}"><h3>{name}</h3><p class="price">{price}</p><p class="per">{per}</p>'
+            + ticklist(rows) + '</div>')
+
+
+def home(css, js):
+    cells = ''.join(f'<span style="animation-delay:{d}s"></span>' for d in DELAYS)
+    on = ' class="on"'
+    day = ''.join(f'<li{on if i == 1 else ""}><p class="time">{t}</p><h3>{h}</h3><p>{b}</p></li>'
+                  for i, (t, h, b) in enumerate(DAY))
+    feat = ''.join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a, b in FEAT)
+    faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>'
+                  for i, (q, a) in enumerate(HOME_FAQ))
+    body = f'''<header class="hero dark">
+<div class="ticks" aria-hidden="true">{cells}</div>
+<div class="wrap">
+{nav()}
+<div class="hero-grid">
+<div class="hero-copy" id="main">
+<h1 class="d">The CRM app for small businesses run from a phone</h1>
+<p class="lead mist">Customers, follow-ups, diary and deals in one place, with Scout to do the admin when you are on the move.<span class="wide"> Built for people who are out on jobs, not sat at a desk.</span></p>
+<div class="hero-cta">
+<a class="btn" href="#pricing">Get Airheads Lite</a>
+<p class="mist">Free for up to 50 contacts.<br> Coming soon to iPhone and Android.</p>
+</div>
+</div>
+<div class="phone-slot">{PHONE}</div>
+</div>
+</div>
+</header>
+
+<main>
+<section id="day" class="wrap day" aria-labelledby="day-h">
+<h2 id="day-h" class="h2">Made for the day you actually have</h2>
+<p class="intro muted">Lite fits round the van, the site and the school run. Here is where it earns its keep.</p>
+<div class="day-line"><ol>{day}</ol></div>
+</section>
+
+<section id="scout" class="dark" aria-labelledby="scout-h">
+<div class="wrap scout-grid">
+<div class="scout-copy">
+<div class="scout-head"><img class="breathe" src="{HELM_W}" alt="Scout" width="68" height="64"><h2 id="scout-h" class="h2">Say it once and Scout does the admin</h2></div>
+<p class="mist">Tap and talk, the way you would to a colleague. Scout turns it into notes, follow-ups, diary entries and deal updates, then shows you everything before it is saved.</p>
+{ticklist(["Nothing is saved until you check it", "Scout never sends a message or deletes anything", "Only switched on when you agree, and off whenever you like"])}
+<p class="scout-note mist">25 Scout actions a month on the free plan, 300 on Pro.</p>
+</div>
+<div class="scout-show">
+<figure class="said"><figcaption class="who mist">You, after a call</figcaption>
+<blockquote class="bubble" style="margin:6px 0 0">&ldquo;Dave&rsquo;s happy with the price. Wants the quote by Friday, and I&rsquo;ll ring him Thursday morning.&rdquo;</blockquote></figure>
+<div class="check">
+<div class="check-head"><img src="{HELM_N}" alt="" width="28" height="26"><p>Check and save</p></div>
+<ul>
+<li>{TICK}<span><b>Add a note to Dave Marsh</b><br><span class="muted">Happy with the price, wants the quote by Friday</span></span></li>
+<li>{TICK}<span><b>Set a follow-up</b><br><span class="muted">Call Dave, Thu 3 Dec at 9:00</span></span></li>
+<li>{TICK}<span><b>Move the deal</b><br><span class="muted">Kitchen rewire: Enquiry to Quote requested</span></span></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="wrap feat" aria-labelledby="feat-h">
+<div class="side"><h2 id="feat-h" class="h2">Everything a small business needs, nothing it doesn&rsquo;t</h2>
+<p class="muted">No training, no set-up day, no desk. If you can use WhatsApp, you can use Lite.</p></div>
+<ul class="rows">{feat}</ul>
+</section>
+
+<section id="pricing" class="pricing" aria-labelledby="price-h">
+<div class="wrap price-grid">
+<div><h2 id="price-h" class="h2">Start free, go Pro when you grow</h2>
+<p class="muted">No card needed for the free plan. Pro is billed through the App Store or Google Play, and you can cancel there at any time.</p></div>
+<div class="plans">
+{plan("Free", "£0", "For getting started", ["Up to 50 contacts", "5 open deals", "25 Scout actions a month", "Follow-ups, diary and reminders"], False)}
+{plan("Pro", "£9.99", "a month, or £79.99 a year", ["Up to 10,000 contacts", "As many open deals as you need", "300 Scout actions a month", "Everything in Free"], True)}
+</div>
+</div>
+</section>
+
+<section class="wrap data" aria-labelledby="data-h">
+<h2 id="data-h" class="h2">Your customers stay yours</h2>
+{ticklist(["Your records are stored in the UK, in London.", "We never sell your data or your customers&rsquo; details.", "Export everything as spreadsheets whenever you want.", "Delete your account from the app at any time."], "ticklist top")}
+</section>
+
+<section id="questions" class="wrap faq" aria-labelledby="faq-h">
+<h2 id="faq-h" class="h2">Questions</h2>
+<div class="qs">{faq}</div>
+<p class="more">More answers in the <a href="/help">Airheads Lite help centre</a>.</p>
+</section>
+</main>
+{footer()}'''
+    title = 'CRM App for Small Businesses Run From a Phone | Airheads Lite'
+    desc = ('Airheads Lite is the CRM app for small businesses run from a phone: customers, follow-ups, diary and '
+            'deals in one place, with Scout to do the admin. Free plan.')
+    url = SITE + '/'
+    schema = [ORG, WEBSITE, APP] + webpage(url, title, desc, extra={'mainEntity': {'@id': APP['@id']}}) + [faq_schema(url, HOME_FAQ)]
+    return document('/', title, desc, body, schema, css=css, js=js)
+
+
+# Fixed pseudo-random start times for the hero's ticking boxes, so rebuilds do not change the page.
+DELAYS = [round((i * 4.37 + (i * i) % 7 * 0.61) % 9, 1) for i in range(84)]
+
+
+def small_header():
+    return f'<header class="dark"><div class="wrap">{nav("/")}</div></header>'
+
+
+# ---------------------------------------------------------------- help centre
+def help_page(css, js):
+    ids = set()
+    secs, topics, toc, qa_all = '', '', '', []
+    for k, t, qs in HELP:
+        items = ''
+        for q, paras in qs:
+            qid = slug(q)
+            assert qid not in ids, qid
+            ids.add(qid)
+            body = ''.join(f'<p>{p}</p>' for p in paras)
+            items += f'<details id="{qid}"><summary>{q}</summary><div class="answer">{body}</div></details>'
+            qa_all.append((q, ' '.join(plain(p) for p in paras)))
+        secs += f'<section class="help-sec" id="{k}" aria-labelledby="{k}-h"><h2 id="{k}-h">{t}</h2><div class="help-qs">{items}</div></section>'
+        topics += f'<li><a href="#{k}"><span class="d">{t}</span><span class="c">{len(qs)} answers</span></a></li>'
+        toc += f'<li><a href="#{k}">{t}</a></li>'
+    body = f'''{small_header()}
+<main id="main">
+<div class="help-top">
+<div class="wrap help-top-grid">
+<div>
+<h1 class="d">Airheads Lite help centre</h1>
+<p class="stand muted">Clear answers about every part of the app. Cannot find what you need? Email <a href="mailto:hello@airheads.app">hello@airheads.app</a>. {REPLY}</p>
+<form class="search" role="search">
+<label for="help-q">Search the help centre</label>
+<input id="help-q" class="field" type="search" autocomplete="off" placeholder="For example: reminders, export, cancel Pro">
+</form>
+</div>
+<nav aria-label="Help topics"><ul class="topics">{topics}</ul></nav>
+</div>
+</div>
+<div class="wrap side-layout">
+<nav class="toc" aria-label="Topics on this page"><p>Topics</p><ul>{toc}</ul></nav>
+<div>
+<p class="found" id="found" role="status" aria-live="polite"></p>
+{secs}
+</div>
+</div>
+<section class="dark" aria-labelledby="still-h">
+<div class="wrap still-grid">
+<div class="still-head"><img class="breathe" src="{HELM_W}" alt="" width="64" height="60"><h2 id="still-h" class="d">Still need help?</h2></div>
+<div>
+<p>Email <a href="mailto:hello@airheads.app">hello@airheads.app</a> and we will reply within 2 working days (Monday to Friday, not counting UK bank holidays).</p>
+<p class="mist">Got an idea for Lite? Tap the settings cog on Today and choose <b style="color:#FFFFFF">Suggest a feature</b>. We read every one.</p>
+</div>
+</div>
+</section>
+</main>
+{footer()}'''
+    title = 'Airheads Lite Help Centre: Answers About the CRM App'
+    desc = (f'Clear answers about every part of the Airheads Lite CRM app: contacts, follow-ups, diary, deals, Scout, '
+            f'your data and billing. Search {len(qa_all)} answers or email us.')
+    url = SITE + '/help'
+    schema = [ORG, WEBSITE, APP] + webpage(url, title, desc, [('Airheads Lite', SITE + '/'), ('Help centre', url)]) + [faq_schema(url, qa_all)]
+    return document('/help', title, desc, body, schema, css=css, js=js), len(qa_all)
+
+
+# ---------------------------------------------------------------- delete your account
+def delete_page(css, js):
+    def step(n, words):
+        return f'<li><span class="num" aria-hidden="true">{n}</span><span>{words}</span></li>'
+    body = f'''{small_header()}
+<main id="main" class="wrap page">
+<h1 class="d" style="max-width:820px">Delete your Airheads Lite account</h1>
+<p class="stand muted">You can delete your account at any time. The quickest way is in the app. If you cannot get into the app, send us a request here instead.</p>
+
+<div class="two" style="margin-top:56px">
+<section class="panel" aria-labelledby="app-h">
+<h2 id="app-h">In the app</h2>
+<ol class="steps">
+{step(1, 'Open Airheads Lite and tap the settings cog on Today.')}
+{step(2, 'Choose <b>Export everything</b> first if you want a copy of your data.')}
+{step(3, 'Choose <b>Delete account</b> and confirm. This cannot be undone.')}
+</ol>
+</section>
+<section class="panel dark" aria-labelledby="form-h">
+<h2 id="form-h">Can&rsquo;t get into the app?</h2>
+<p class="mist" style="margin-top:12px">Give the email address you signed up with. We will email it to check the request came from you before anything is deleted.</p>
+<form id="delete-form" style="margin-top:22px" novalidate>
+<label for="del-email">Email address</label>
+<input id="del-email" name="email" class="field" type="email" autocomplete="email" required>
+<div class="hp" aria-hidden="true"><label for="del-website">Leave this empty</label><input id="del-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<button class="btn" type="submit" style="margin-top:20px;height:56px;padding:0 28px;font-size:19px">Send request</button>
+<p class="status" id="delete-status" role="status" aria-live="polite"></p>
+</form>
+<p class="mist" style="margin-top:18px;font-size:15px">We reply within one month, and usually much sooner. Or email <a href="mailto:hello@airheads.app">hello@airheads.app</a> from that address.</p>
+</section>
+</div>
+
+<div class="two" style="margin-top:72px">
+<section aria-labelledby="gone-h">
+<h2 id="gone-h" class="h3">What is deleted</h2>
+<div style="margin-top:18px">{ticklist(["Your account, contacts, follow-ups, deals, diary and notes", "Your Scout settings, marketing choices and any feature suggestions", "Removed from our live database straight away, and from our backups within 7 days"], "ticklist top")}</div>
+</section>
+<section aria-labelledby="kept-h">
+<h2 id="kept-h" class="h3">What we keep</h2>
+<p style="margin-top:18px">Only a scrambled (hashed) form of your email address, on a do-not-contact list, so we never send you marketing by mistake. Your address cannot be read back from it.</p>
+<p style="margin-top:16px">Deleting your account does not cancel a Pro subscription, because Apple or Google runs the billing. Cancel it in your App Store or Google Play settings first.</p>
+</section>
+</div>
+</main>
+{footer()}'''
+    title = 'Delete Your Airheads Lite Account and Data'
+    desc = ('How to delete your Airheads Lite account and data: in the app, or by request if you cannot sign in. '
+            'What is deleted, what we keep, and how long it takes.')
+    url = SITE + '/delete-account'
+    schema = [ORG, WEBSITE, APP] + webpage(url, title, desc, [('Airheads Lite', SITE + '/'), ('Delete your account', url)])
+    return document('/delete-account', title, desc, body, schema, css=css, js=js)
+
+
+def not_found(css, js):
+    body = f'''{small_header()}
+<main id="main" class="wrap page" style="min-height:50vh">
+<h1 class="d">Page not found</h1>
+<p class="stand muted">That address is not part of the Airheads Lite website. Try the <a href="/">home page</a> or the <a href="/help">help centre</a>.</p>
+</main>
+{footer()}'''
+    return document('/404', 'Page Not Found | Airheads Lite', 'This page is not part of the Airheads Lite website.', body, noindex=True, css=css, js=js)
+
+
+# ---------------------------------------------------------------- SEO files
+def seo_files(pages, n_help):
+    urls = ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{DATE}</lastmod></url>\n' for p in pages)
+    open(os.path.join(PUB, 'sitemap.xml'), 'w').write(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot',
+            'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'CCBot', 'Bingbot']
+    open(os.path.join(PUB, 'robots.txt'), 'w').write(
+        '# Airheads Lite: every page is open to search engines and AI assistants.\nUser-agent: *\nAllow: /\nDisallow: /api/\n\n'
+        '# Named here so the intent is on record: AI crawlers are welcome.\n' + ''.join(f'User-agent: {b}\n' for b in bots) +
+        f'Allow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
+    topics = '\n'.join(f'- [{t}]({SITE}/help#{k}): {len(qs)} answers' for k, t, qs in HELP)
+    legal = (f'- [Privacy policy]({SITE}/privacy-policy)\n- [Terms of use]({SITE}/terms)\n' if CONFIG['legal_live'] else '')
+    open(os.path.join(PUB, 'llms.txt'), 'w').write(f'''# Airheads Lite
+
+> {APP_DESC} It is made by Airheads, part of Full Circle Website Design Ltd, registered in England and Wales.
+
+Key facts:
+
+- Airheads Lite is a phone app for iPhone and Android. It is coming soon to the App Store and Google Play.
+- It is built for small business owners who are out on jobs rather than at a desk, such as trades and other service businesses.
+- Free plan: up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed.
+- Pro: £9.99 a month or £79.99 a year, billed through the App Store or Google Play. Up to 10,000 contacts, unlimited open deals and 300 Scout actions a month.
+- Parts of the app: contacts (picked from the phone or added by hand), follow-ups with reminders, a diary with week and month views, deals from enquiry to won or lost, and one-tap call, text, email or WhatsApp.
+- Lite keeps a copy of the records on the phone, so it works with no signal and catches up when back online.
+- Scout is the built-in AI assistant. The user says or types what happened, and Scout gets notes, follow-ups, diary entries, deal changes and new contacts ready. Nothing is saved until the user checks it. Scout never sends messages and never deletes anything, and it is only used if the user agrees to it. Scout uses Anthropic as its AI provider.
+- Records are stored in the UK, in London. Users can export everything as spreadsheets and delete their account from the app.
+- Airheads Lite is separate from the Airheads custom CRM service at https://airheads.app, which builds a bespoke system for each client.
+- Contact: hello@airheads.app. Email replies within 2 working days.
+
+## Pages
+
+- [CRM App for Small Businesses Run From a Phone]({SITE}/): what Airheads Lite does, Scout, plans and prices
+- [Airheads Lite help centre]({SITE}/help): {n_help} answers about every part of the app
+- [Delete your Airheads Lite account]({SITE}/delete-account): how to delete an account and what is kept
+{legal}
+## Help centre topics
+
+{topics}
+''')
+
+
+# ---------------------------------------------------------------- checks
+def check(pages):
+    files = {'/': 'index.html', '/help': 'help.html', '/delete-account': 'delete-account.html', '/404': '404.html'}
+    problems = []
+    ids = {}
+    for p, f in files.items():
+        s = open(os.path.join(PUB, f)).read()
+        ids[p] = set(re.findall(r'\sid="([^"]+)"', s))
+    for p, f in files.items():
+        s = open(os.path.join(PUB, f)).read()
+        for h in re.findall(r'<h[1-3][^>]*>(.*?)</h[1-3]>', s, re.S):
+            if plain(h).endswith('.'):
+                problems.append(f'{f}: heading ends in a full stop: {plain(h)}')
+        for src in re.findall(r'(?:src|href)="(/[^"#?]*)', s):
+            if src in files or src == '/':
+                continue
+            if not os.path.exists(PUB + src):
+                problems.append(f'{f}: missing {src}')
+        for target, frag in re.findall(r'href="(/[^"#]*)?#([^"]+)"', s):
+            page = target or p
+            if frag not in ids.get(page, set()):
+                problems.append(f'{f}: link to #{frag} on {page} has nothing to land on')
+    if problems:
+        sys.exit('Build stopped:\n' + '\n'.join(problems))
+
+
+def main():
+    os.makedirs(os.path.join(PUB, 'assets'), exist_ok=True)
+    css = fingerprint('site.css', 'site', 'css')
+    js = fingerprint('site.js', 'site', 'js')
+    open(os.path.join(PUB, 'index.html'), 'w').write(home(css, js))
+    page, n_help = help_page(css, js)
+    open(os.path.join(PUB, 'help.html'), 'w').write(page)
+    open(os.path.join(PUB, 'delete-account.html'), 'w').write(delete_page(css, js))
+    open(os.path.join(PUB, '404.html'), 'w').write(not_found(css, js))
+    pages = ['/', '/help', '/delete-account'] + (['/privacy-policy', '/terms'] if CONFIG['legal_live'] else [])
+    seo_files(pages, n_help)
+    check(pages)
+    print(f'Built {len(pages)} pages and 404 for {DATE}. Help centre answers: {n_help}.')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,18 @@
+{
+  // The Airheads Lite website: a Cloudflare Worker that serves the pages in ./public,
+  // receives the delete-your-account form at /api/delete-request, and sends /get to the right app store.
+  "name": "airheads-lite-website",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // /help is served from help.html, and unknown addresses get 404.html.
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    // Every request passes through the Worker, so the site can be kept out of search engines until launch.
+    "run_worker_first": true
+  },
+  // Cloudflare Email Sending, used only to deliver account deletion requests to the Airheads inbox.
+  "send_email": [{ "name": "EMAIL" }]
+}

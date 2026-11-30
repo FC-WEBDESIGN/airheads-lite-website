@@ -1,0 +1,109 @@
+// Airheads Lite website: the phone menu, the help centre search and the delete-your-account form.
+(function () {
+  var root = document.documentElement;
+  root.classList.remove('no-js');
+  root.classList.add('js');
+
+  // Phone menu
+  var nav = document.querySelector('.nav');
+  var menu = document.querySelector('.menu');
+  if (nav && menu) {
+    var close = function () { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); };
+    menu.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.querySelectorAll('.navlinks a').forEach(function (a) { a.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { close(); menu.focus(); } });
+  }
+
+  // "On this page" list: mark the section being read
+  var toc = document.querySelectorAll('.toc a[href^="#"]');
+  if (toc.length && 'IntersectionObserver' in window) {
+    var links = {};
+    toc.forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    var seen = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+      var first = Object.keys(links).find(function (id) { return seen[id]; });
+      if (!first) return;
+      toc.forEach(function (a) { a.classList.remove('here'); a.removeAttribute('aria-current'); });
+      links[first].classList.add('here');
+      links[first].setAttribute('aria-current', 'true');
+    }, { rootMargin: '0px 0px -60% 0px' });
+    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  // Help centre: open a question named in the address, and search
+  var qs = Array.prototype.slice.call(document.querySelectorAll('.help-qs details'));
+  if (qs.length) {
+    var openFromHash = function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      var el = id && document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+
+    var input = document.getElementById('help-q');
+    var found = document.getElementById('found');
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.help-sec'));
+    var text = qs.map(function (d) { return d.textContent.toLowerCase().replace(/\s+/g, ' '); });
+    var run = function () {
+      var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      var hits = 0;
+      qs.forEach(function (d, i) {
+        var hit = words.every(function (w) { return text[i].indexOf(w) !== -1; });
+        d.hidden = !hit;
+        if (words.length) d.open = hit;
+        if (hit) hits++;
+      });
+      if (!words.length) qs.forEach(function (d) { d.open = false; });
+      sections.forEach(function (s) { s.hidden = !s.querySelector('details:not([hidden])'); });
+      if (!words.length) { found.textContent = ''; return; }
+      if (hits) { found.textContent = hits === 1 ? '1 answer matches your search.' : hits + ' answers match your search.'; return; }
+      found.innerHTML = 'No answers match your search. Try another word, or email <a href="mailto:hello@airheads.app">hello@airheads.app</a>.';
+    };
+    var timer;
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 150); });
+    input.form.addEventListener('submit', function (e) {
+      e.preventDefault(); run();
+      var first = qs.find(function (d) { return !d.hidden; });
+      if (first && input.value.trim()) first.querySelector('summary').focus();
+    });
+  }
+
+  // Delete your account: request form
+  var del = document.getElementById('delete-form');
+  if (del) {
+    var status = document.getElementById('delete-status');
+    var button = del.querySelector('button');
+    del.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = del.email.value.trim();
+      status.className = 'status';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        status.className = 'status bad';
+        status.textContent = 'Please enter the email address you signed up with.';
+        del.email.focus();
+        return;
+      }
+      button.disabled = true;
+      fetch('/api/delete-request', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: email, website: del.website.value })
+      }).then(function (r) { return r.ok ? r.json() : { ok: false }; }).catch(function () { return { ok: false }; }).then(function (res) {
+        button.disabled = false;
+        if (res && res.ok) {
+          status.className = 'status ok';
+          status.textContent = 'Thank you. Your request has reached us. We will email ' + email + ' to check it came from you before anything is deleted.';
+          del.reset();
+        } else {
+          status.className = 'status bad';
+          status.innerHTML = 'Sorry, your request could not be sent. Please email <a href="mailto:hello@airheads.app?subject=Delete%20my%20Airheads%20Lite%20account">hello@airheads.app</a> from the address you signed up with instead.';
+        }
+      });
+    });
+  }
+})();
