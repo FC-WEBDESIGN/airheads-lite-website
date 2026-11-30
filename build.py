@@ -30,7 +30,7 @@ CONFIG = {
     # The "tell me when it launches" sign-up (pop-up, home page section and thanks page).
     # Needs privacy_live (it links to the privacy policy) and the Brevo settings on the Worker.
     # NOTIFY_PREVIEW=1 builds it for a local look without turning it on.
-    'notify_live': False,
+    'notify_live': True,
 }
 if os.environ.get('NOTIFY_PREVIEW') == '1':
     CONFIG['notify_live'] = True
