@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'content'))
 from help_content import HELP, REPLY  # noqa: E402
 import privacy_content  # noqa: E402
+import terms_content  # noqa: E402
 
 PUB = os.path.join(HERE, 'public')
 SITE = 'https://lite.airheads.app'
@@ -22,8 +23,8 @@ YEAR = DATE[:4]
 CONFIG = {
     # The privacy policy page. Approved by Adam on 30 November 2026 (content/privacy_content.py).
     'privacy_live': True,
-    # The terms of use page. Turn on once Adam has approved the terms of use draft and its page is built.
-    'terms_live': False,
+    # The terms of use page. Adam gave the go-ahead on 30 November 2026 (content/terms_content.py).
+    'terms_live': True,
     # Turn on once Adam approves the CRM for trades page. Until then it is built to ./preview only.
     'trades_live': True,
     # The "tell me when it launches" sign-up (pop-up, home page section and thanks page).
@@ -529,30 +530,44 @@ def delete_page(css, js):
     return document('/delete-account', title, desc, body, schema, css=css, js=js)
 
 
-# ---------------------------------------------------------------- privacy policy
-def privacy_page(css, js):
-    P = privacy_content
+# ---------------------------------------------------------------- privacy policy and terms of use
+def legal_page(P, path, h1, stand, toc_label, title, desc, crumb, css, js):
     secs = ''.join(f'<section id="{k}" aria-labelledby="{k}-h"><h2 id="{k}-h">{t}</h2>{h}</section>' for k, t, h in P.SECTIONS)
     toc = ''.join(f'<li><a href="#{k}">{t}</a></li>' for k, t, _ in P.SECTIONS)
     body = f'''{small_header()}
 <main id="main">
 <div class="wrap page legal-top">
-<h1 class="d">Airheads Lite privacy policy</h1>
-<p class="stand muted">How we look after your information when you use the Airheads Lite app and this website. In effect from {P.EFFECTIVE}.</p>
+<h1 class="d">{h1}</h1>
+<p class="stand muted">{stand}</p>
 </div>
 <div class="wrap side-layout legal">
-<nav class="toc" aria-label="Sections of this policy"><p>On this page</p><ul>{toc}</ul></nav>
+<nav class="toc" aria-label="{toc_label}"><p>On this page</p><ul>{toc}</ul></nav>
 <article>{secs}</article>
 </div>
 </main>
 {footer()}'''
-    title = 'Privacy Policy | Airheads Lite CRM App'
-    desc = ('How Airheads Lite looks after your information: what the CRM app collects, how Scout uses AI, '
-            'who we share data with, where it is stored in the UK, and your rights.')
-    url = SITE + '/privacy-policy'
+    url = SITE + path
     extra = {'datePublished': P.EFFECTIVE_ISO, 'dateModified': P.EFFECTIVE_ISO, 'publisher': {'@id': ORG['@id']}}
-    schema = [ORG, WEBSITE, APP] + webpage(url, title, desc, [('Airheads Lite', SITE + '/'), ('Privacy policy', url)], extra)
-    return document('/privacy-policy', title, desc, body, schema, css=css, js=js)
+    schema = [ORG, WEBSITE, APP] + webpage(url, title, desc, [('Airheads Lite', SITE + '/'), (crumb, url)], extra)
+    return document(path, title, desc, body, schema, css=css, js=js)
+
+
+def privacy_page(css, js):
+    return legal_page(
+        privacy_content, '/privacy-policy', 'Airheads Lite privacy policy',
+        f'How we look after your information when you use the Airheads Lite app and this website. In effect from {privacy_content.EFFECTIVE}.',
+        'Sections of this policy', 'Privacy Policy | Airheads Lite CRM App',
+        'How Airheads Lite looks after your information: what the CRM app collects, how Scout uses AI, '
+        'who we share data with, where it is stored in the UK, and your rights.', 'Privacy policy', css, js)
+
+
+def terms_page(css, js):
+    return legal_page(
+        terms_content, '/terms', 'Airheads Lite terms of use',
+        f'The agreement between you and us when you use the Airheads Lite app. Published on {terms_content.EFFECTIVE}.',
+        'Sections of these terms', 'Terms of Use | Airheads Lite CRM App',
+        'The terms of use for the Airheads Lite CRM app: plans and limits, Pro subscriptions, Scout, your content, '
+        'our data processing agreement with you, and your rights.', 'Terms of use', css, js)
 
 
 # ---------------------------------------------------------------- CRM for trades
@@ -694,7 +709,7 @@ def seo_files(pages, n_help):
     topics = '\n'.join(f'- [{t}]({SITE}/help#{k}): {len(qs)} answers' for k, t, qs in HELP)
     trades = (f'- [CRM for trades]({SITE}/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades\n' if CONFIG['trades_live'] else '')
     legal = ((f'- [Privacy policy]({SITE}/privacy-policy): what Airheads Lite collects, why, who it is shared with and your rights\n' if CONFIG['privacy_live'] else '') +
-             (f'- [Terms of use]({SITE}/terms)\n' if CONFIG['terms_live'] else ''))
+             (f'- [Terms of use]({SITE}/terms): plans, Pro subscriptions, Scout, your content and our data processing agreement\n' if CONFIG['terms_live'] else ''))
     open(os.path.join(PUB, 'llms.txt'), 'w').write(f'''# Airheads Lite
 
 > {APP_DESC} It is made by Airheads, part of Full Circle Website Design Ltd, registered in England and Wales.
@@ -731,6 +746,8 @@ def check(pages):
         files['/crm-for-trades'] = 'crm-for-trades.html'
     if CONFIG['privacy_live']:
         files['/privacy-policy'] = 'privacy-policy.html'
+    if CONFIG['terms_live']:
+        files['/terms'] = 'terms.html'
     if CONFIG['notify_live']:
         files['/launch-list-thanks'] = 'launch-list-thanks.html'
     problems = []
@@ -781,6 +798,11 @@ def main():
         open(privacy, 'w').write(privacy_page(css, js))
     elif os.path.exists(privacy):
         os.remove(privacy)
+    terms = os.path.join(PUB, 'terms.html')
+    if CONFIG['terms_live']:
+        open(terms, 'w').write(terms_page(css, js))
+    elif os.path.exists(terms):
+        os.remove(terms)
     pages = ['/', '/help', '/delete-account'] + (['/crm-for-trades'] if CONFIG['trades_live'] else []) + \
         (['/privacy-policy'] if CONFIG['privacy_live'] else []) + (['/terms'] if CONFIG['terms_live'] else [])
     seo_files(pages, n_help)

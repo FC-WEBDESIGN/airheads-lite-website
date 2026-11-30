@@ -22,6 +22,7 @@ Key facts:
 - [Airheads Lite help centre](https://lite.airheads.app/help): 48 answers about every part of the app
 - [Delete your Airheads Lite account](https://lite.airheads.app/delete-account): how to delete an account and what is kept
 - [Privacy policy](https://lite.airheads.app/privacy-policy): what Airheads Lite collects, why, who it is shared with and your rights
+- [Terms of use](https://lite.airheads.app/terms): plans, Pro subscriptions, Scout, your content and our data processing agreement
 
 ## Help centre topics
 

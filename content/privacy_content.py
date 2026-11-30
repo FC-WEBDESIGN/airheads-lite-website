@@ -48,7 +48,7 @@ SECTIONS = [
     ['The contacts, notes, deals and diary entries you store about your customers', 'Your business&rsquo;s',
      'We store and process it only on your instructions (the &ldquo;processor&rdquo;)'],
 ])}
-<p>You are responsible for the details you keep about your own customers, including having a proper reason to hold them and telling your customers how you use them. We look after that information for you and do not use it for our own purposes. The Terms of Use set out our duties to you as your processor.</p>
+<p>You are responsible for the details you keep about your own customers, including having a proper reason to hold them and telling your customers how you use them. We look after that information for you and do not use it for our own purposes. The <a href="/terms#your-customers-details">Terms of Use</a> set out our duties to you as your processor.</p>
 <p>The rest of this policy is mainly about the first kind: information about you.</p>'''),
 
     ('what-we-collect', 'What we collect about you', f'''
@@ -141,7 +141,7 @@ SECTIONS = [
 ])}'''),
 
     ('website-and-cookies', 'The Lite website and cookies', '''
-<p>The Lite website holds the pages that support the app: this policy, help, the account deletion page and the launch list sign-up. It sets no tracking or advertising cookies. If you close the launch list pop-up, or sign up through it, your browser remembers that for 30 days so the pop-up does not keep appearing; this is stored only in your browser, and nothing else is kept there.</p>'''),
+<p>The Lite website holds the pages that support the app: this policy, the terms, help, the account deletion page and the launch list sign-up. It sets no tracking or advertising cookies. If you close the launch list pop-up, or sign up through it, your browser remembers that for 30 days so the pop-up does not keep appearing; this is stored only in your browser, and nothing else is kept there.</p>'''),
 
     ('keeping', 'How long we keep it', f'''
 <p>We keep your information for as long as you have an account, and remove it when you delete the account. If you are on the free plan and do not sign in for 12 months, we close the account and delete its data. We email you at least 30 days beforehand, and signing in during that time keeps the account open. This does not apply while you have a Pro subscription.</p>
