@@ -10,6 +10,8 @@ form links to #launch-list, so keep that id.
 # The day the policy went live on lite.airheads.app. Change it only when the policy itself changes.
 EFFECTIVE = '30 November 2026'
 EFFECTIVE_ISO = '2026-11-30'
+UPDATED = '1 December 2026'
+UPDATED_ISO = '2026-12-01'
 
 EMAIL = '<a href="mailto:hello@airheads.app">hello@airheads.app</a>'
 
@@ -137,7 +139,7 @@ SECTIONS = [
 {lead([
     ('On your phone.', 'Lite keeps a working copy on your phone so it works with no signal. Signing out removes that copy.'),
     ('Security.', 'Data is encrypted when it travels and when it is stored. Each account&rsquo;s data is walled off so no other account can read it.'),
-    ('Outside the UK.', 'Some of the companies listed above are based in the United States, so some information is processed there, such as what you send to Scout and your subscription status. When information leaves the UK we rely on safeguards recognised by UK law. Supabase, Anthropic and RevenueCat use standard contractual clauses together with the UK addendum approved by the Information Commissioner. Expo is certified under the UK extension to the EU-US Data Privacy Framework.'),
+    ('Outside the UK.', 'Some of the companies listed above are based in the United States, so some information is processed there, such as what you send to Scout and your subscription status. When information leaves the UK we rely on safeguards recognised by UK law. Supabase, Anthropic and RevenueCat use standard contractual clauses together with the UK addendum approved by the Information Commissioner. Expo is certified under the UK extension to the EU-US Data Privacy Framework. Brevo, which sends our emails, stores email addresses on servers in the European Union, which UK law recognises as giving adequate protection. Some of Brevo&rsquo;s own suppliers are based outside the UK and the EU, mostly in the United States, and Brevo protects those transfers with standard contractual clauses or, for US companies, the EU-US Data Privacy Framework.'),
 ])}'''),
 
     ('website-and-cookies', 'The Lite website and cookies', '''
@@ -191,5 +193,5 @@ SECTIONS = [
 <p>Lite is a business tool for adults. It is not intended for anyone under 18, and we do not knowingly collect information from children.</p>
 <p>If we change this policy, we will post the new version here with its date. If a change affects how we use your information in an important way, we will tell you in the app or by email before it takes effect.</p>
 <p>Questions about this policy or your information: {EMAIL}, or write to Full Circle Website Design Ltd, 13 Clover Way, Kempston, MK42 7FZ.</p>
-<p>This policy takes effect on {EFFECTIVE}. The parts about the Lite app apply from the day Lite is available in the App Store and Google Play.</p>'''),
+<p>This policy takes effect on {EFFECTIVE}. The parts about the Lite app apply from the day Lite is available in the App Store and Google Play. It was last updated on {UPDATED}, to add where Brevo stores information.</p>'''),
 ]

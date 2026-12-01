@@ -547,7 +547,7 @@ def legal_page(P, path, h1, stand, toc_label, title, desc, crumb, css, js):
 </main>
 {footer()}'''
     url = SITE + path
-    extra = {'datePublished': P.EFFECTIVE_ISO, 'dateModified': P.EFFECTIVE_ISO, 'publisher': {'@id': ORG['@id']}}
+    extra = {'datePublished': P.EFFECTIVE_ISO, 'dateModified': getattr(P, 'UPDATED_ISO', P.EFFECTIVE_ISO), 'publisher': {'@id': ORG['@id']}}
     schema = [ORG, WEBSITE, APP] + webpage(url, title, desc, [('Airheads Lite', SITE + '/'), (crumb, url)], extra)
     return document(path, title, desc, body, schema, css=css, js=js)
 
