@@ -10,8 +10,8 @@ form links to #launch-list, so keep that id.
 # The day the policy went live on lite.airheads.app. Change it only when the policy itself changes.
 EFFECTIVE = '30 November 2026'
 EFFECTIVE_ISO = '2026-11-30'
-UPDATED = '1 December 2026'
-UPDATED_ISO = '2026-12-01'
+UPDATED = '2 December 2026'
+UPDATED_ISO = '2026-12-02'
 
 EMAIL = '<a href="mailto:hello@airheads.app">hello@airheads.app</a>'
 
@@ -128,6 +128,7 @@ SECTIONS = [
     ['Anthropic', 'The AI behind Scout', 'What you say or type to Scout, only if you have agreed'],
     ['RevenueCat', 'Tells the app whether you have a Pro subscription', 'An account identifier and your subscription status'],
     ['Expo', 'Builds the app and delivers updates and notifications', 'Device and technical details'],
+    ['Sentry', 'Tells us when the app crashes or hits an error, so we can fix it', 'Technical details of the error and your phone, such as the phone model, operating system and app version. It is set up not to collect your name, email address or anything you store in Lite'],
     ['Apple', 'App Store, payments, Sign in with Apple', 'Your purchase, and your name and email if you sign in with Apple'],
     ['Google', 'Google Play, payments, Sign in with Google', 'Your purchase, and your name and email if you sign in with Google'],
     ['Brevo', 'Sends our emails: account emails such as sign-up confirmation and password resets, and the launch list', 'Your email address, when you agreed and confirmed, and whether you open or click our emails'],
@@ -139,7 +140,7 @@ SECTIONS = [
 {lead([
     ('On your phone.', 'Lite keeps a working copy on your phone so it works with no signal. Signing out removes that copy.'),
     ('Security.', 'Data is encrypted when it travels and when it is stored. Each account&rsquo;s data is walled off so no other account can read it.'),
-    ('Outside the UK.', 'Some of the companies listed above are based in the United States, so some information is processed there, such as what you send to Scout and your subscription status. When information leaves the UK we rely on safeguards recognised by UK law. Supabase, Anthropic and RevenueCat use standard contractual clauses together with the UK addendum approved by the Information Commissioner. Expo is certified under the UK extension to the EU-US Data Privacy Framework. Brevo, which sends our emails, stores email addresses on servers in the European Union, which UK law recognises as giving adequate protection. Brevo&rsquo;s own staff and suppliers may access that information from the United States, India or Canada for support and maintenance, and Brevo protects those transfers with standard contractual clauses with the UK addendum or, for US companies, the UK extension to the EU-US Data Privacy Framework.'),
+    ('Outside the UK.', 'Some of the companies listed above are based in the United States, so some information is processed there, such as what you send to Scout and your subscription status. When information leaves the UK we rely on safeguards recognised by UK law. Supabase, Anthropic and RevenueCat use standard contractual clauses together with the UK addendum approved by the Information Commissioner. Expo is certified under the UK extension to the EU-US Data Privacy Framework. Sentry stores crash reports on servers in Germany, in the European Union, and is certified under the UK extension to the EU-US Data Privacy Framework for any access from the United States. Brevo, which sends our emails, stores email addresses on servers in the European Union, which UK law recognises as giving adequate protection. Brevo&rsquo;s own staff and suppliers may access that information from the United States, India or Canada for support and maintenance, and Brevo protects those transfers with standard contractual clauses with the UK addendum or, for US companies, the UK extension to the EU-US Data Privacy Framework.'),
 ])}'''),
 
     ('website-and-cookies', 'The Lite website and cookies', '''
@@ -152,6 +153,7 @@ SECTIONS = [
     ['Backups', 'Daily backups are kept for 7 days, then overwritten'],
     ['The copy on your phone', 'Until you sign out or remove the app'],
     ['What you send to Scout', 'Deleted by Anthropic within 30 days, unless the law or a flagged breach of its usage rules requires longer'],
+    ['Crash reports', 'Deleted by Sentry within 90 days'],
     ['Support messages', '2 years after the conversation ends'],
     ['Feature suggestions', 'Until you delete your account, or sooner if you ask us to remove them'],
     ['Records the law requires us to keep', 'As long as the law requires'],
@@ -193,5 +195,5 @@ SECTIONS = [
 <p>Lite is a business tool for adults. It is not intended for anyone under 18, and we do not knowingly collect information from children.</p>
 <p>If we change this policy, we will post the new version here with its date. If a change affects how we use your information in an important way, we will tell you in the app or by email before it takes effect.</p>
 <p>Questions about this policy or your information: {EMAIL}, or write to Full Circle Website Design Ltd, 13 Clover Way, Kempston, MK42 7FZ.</p>
-<p>This policy takes effect on {EFFECTIVE}. The parts about the Lite app apply from the day Lite is available in the App Store and Google Play. It was last updated on {UPDATED}, to add where Brevo stores information.</p>'''),
+<p>This policy takes effect on {EFFECTIVE}. The parts about the Lite app apply from the day Lite is available in the App Store and Google Play. It was last updated on {UPDATED}, to add Sentry, which tells us when the app crashes.</p>'''),
 ]
