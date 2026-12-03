@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Draws the branded Airheads Lite QR code, pointing to https://lite.airheads.app/get.
 Highest error correction (H), so the helmet in the middle does not stop it scanning.
-Usage: python3 tools/make_qr.py OUTPUT_FOLDER   (needs segno)"""
+Usage: python3 tools/make_qr.py OUTPUT_FOLDER [URL]   (needs segno; URL defaults to the /get link)"""
 import pathlib, re, sys
 import segno
-URL = 'https://lite.airheads.app/get'
+URL = sys.argv[2] if len(sys.argv) > 2 else 'https://lite.airheads.app/get'
 NAVY, WHITE = '#0C1926', '#FFFFFF'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.')
