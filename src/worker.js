@@ -3,7 +3,8 @@
 // This script only handles what a static file cannot: account deletion requests, the launch list and the /get link.
 
 const LIVE_HOST = 'lite.airheads.app';
-// Set to true on launch day. Until then every address is kept out of search engines.
+// Search engines may index lite.airheads.app (opened 3 December 2026, before launch, so the launch list can be found).
+// The workers.dev preview address is always kept out of search engines.
 const LAUNCHED = true;
 
 // Store pages. Fill these in once each listing is live; until then /get opens the home page.
@@ -103,7 +104,7 @@ export default {
     if (url.pathname === '/get' || url.pathname === '/get/') return getApp(request, url);
     const page = await env.ASSETS.fetch(request);
     if (LAUNCHED && url.hostname === LIVE_HOST) return page;
-    // Before launch, and always on the workers.dev preview address, search engines are told to stay away.
+    // The workers.dev preview address: search engines are told to stay away.
     const preview = new Response(page.body, page);
     preview.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return preview;
