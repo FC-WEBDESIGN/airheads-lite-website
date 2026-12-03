@@ -30,6 +30,6 @@ The form emails hello@airheads.app through Cloudflare Email Sending, from lite@a
 
 ## Before launch
 
-- Search engines are kept away from every address until `LAUNCHED` is set to `true` in `src/worker.js`.
+- Search engines were let in on 3 December 2026, before launch, so people can find the site and join the launch list.
 - The privacy policy and terms of use pages are added once their drafts are approved; then `legal_live` is set to `True` in `build.py`, which adds them to the footer, sitemap and llms.txt.
 - Google Analytics and Search Console are connected after launch.
