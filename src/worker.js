@@ -4,11 +4,11 @@
 
 const LIVE_HOST = 'lite.airheads.app';
 // Set to true on launch day. Until then every address is kept out of search engines.
-const LAUNCHED = false;
+const LAUNCHED = true;
 
 // Store pages. Fill these in once each listing is live; until then /get opens the home page.
-const APP_STORE_URL = '';
-const GOOGLE_PLAY_URL = '';
+const APP_STORE_URL = 'https://apps.apple.com/gb/app/id6840659738';
+const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=app.airheads.lite';
 
 const REQUESTS_TO = 'hello@airheads.app';
 const REQUESTS_FROM = 'lite@airheads.app';

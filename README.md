@@ -28,6 +28,19 @@ The form emails hello@airheads.app through Cloudflare Email Sending, from lite@a
 
 `/get` sends iPhones to the App Store and Android phones to Google Play. Until the store addresses are filled in at the top of `src/worker.js`, it opens the home page at the plans.
 
+## Launch day
+
+The `launch-day` branch holds everything that changes on launch day, ready and checked:
+
+- `src/worker.js`: `LAUNCHED` is `true` (search engines let in) and the App Store and Google Play addresses are filled in, so `/get` and the QR code open the right store.
+- `build.py`: `'launched': True`. The hero buttons on the home page and the CRM for trades page go to `/get`, the line under them links to both stores, the launch-list section and pop-up come off (the thanks page stays for anyone confirming late), and `llms.txt` and the app schema give the store addresses.
+
+On the day, once both store listings are live:
+
+1. Open each store address above in a browser to check it shows the listing.
+2. On the `launch-day` branch, run `python3 build.py <launch date>` so the sitemap carries the launch date, and commit.
+3. Merge `launch-day` into `main`. Cloudflare publishes it straight away.
+
 ## Before launch
 
 - Search engines are kept away from every address until `LAUNCHED` is set to `true` in `src/worker.js`.
