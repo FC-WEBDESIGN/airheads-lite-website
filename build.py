@@ -38,7 +38,7 @@ CONFIG = {
 }
 
 # Store pages, used once 'launched' is on. They must match src/worker.js.
-APP_STORE_URL = 'https://apps.apple.com/gb/app/id6840659738'
+APP_STORE_URL = 'https://apps.apple.com/gb/app/airheads-lite/id6840659738'
 GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=app.airheads.lite'
 AVAILABILITY = (f'On the <a href="{APP_STORE_URL}">App Store</a> and <a href="{GOOGLE_PLAY_URL}">Google Play</a>.'
                 if CONFIG['launched'] else 'Coming soon to iPhone and Android.')
