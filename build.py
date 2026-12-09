@@ -43,6 +43,21 @@ GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=app.airheads.li
 AVAILABILITY = (f'On the <a href="{APP_STORE_URL}">App Store</a> and <a href="{GOOGLE_PLAY_URL}">Google Play</a>.'
                 if CONFIG['launched'] else 'Coming soon to iPhone and Android.')
 GET_HREF = '/get' if CONFIG['launched'] else '#pricing'
+
+
+def stores(cls=''):
+    """Apple's and Google's official badges, unaltered, each linking to the store listing (new tab via new_tab)."""
+    return (f'<div class="stores{" " + cls if cls else ""}">'
+            f'<a href="{APP_STORE_URL}"><img src="/assets/badge-app-store.svg" alt="Download on the App Store" width="144" height="48"></a>'
+            f'<a href="{GOOGLE_PLAY_URL}"><img src="/assets/badge-google-play.svg" alt="Get it on Google Play" width="162" height="48"></a>'
+            '</div>')
+
+
+def hero_cta(fallback_href):
+    if CONFIG['launched']:
+        return f'<div class="hero-cta">\n{stores()}\n<p class="mist">Free for up to 50 contacts.<br> No card needed.</p>\n</div>'
+    return (f'<div class="hero-cta">\n<a class="btn" href="{fallback_href}">Get Airheads Lite</a>\n'
+            f'<p class="mist">Free for up to 50 contacts.<br> {AVAILABILITY}</p>\n</div>')
 if os.environ.get('NOTIFY_PREVIEW') == '1':
     CONFIG['notify_live'] = True
 if CONFIG['notify_live'] and not CONFIG['privacy_live']:
@@ -169,7 +184,8 @@ def footer():
 <div class="wrap foot-top">
 <div>{wordmark()}
 <p class="mist">{ADDRESS}</p>
-<div class="social" role="group" aria-label="Airheads on social media">{SOCIAL_ICONS}</div></div>
+<div class="social" role="group" aria-label="Airheads on social media">{SOCIAL_ICONS}</div>
+{stores('small') if CONFIG['launched'] else ''}</div>
 <ul class="foot-links">{li}</ul>
 <p class="foot-addr mist">{ADDRESS}</p>
 </div>
@@ -348,10 +364,7 @@ def home(css, js):
 <div class="hero-copy" id="main">
 <h1 class="d">The CRM app for small businesses run from a phone</h1>
 <p class="lead mist">Customers, follow-ups, diary and deals in one place, with Scout to do the admin when you are on the move.<span class="wide"> Built for people who are out on jobs, not sat at a desk.</span></p>
-<div class="hero-cta">
-<a class="btn" href="{GET_HREF}">Get Airheads Lite</a>
-<p class="mist">Free for up to 50 contacts.<br> {AVAILABILITY}</p>
-</div>
+{hero_cta('#pricing')}
 </div>
 <div class="phone-slot">{PHONE}</div>
 </div>
@@ -397,7 +410,8 @@ def home(css, js):
 <section id="pricing" class="pricing" aria-labelledby="price-h">
 <div class="wrap price-grid">
 <div><h2 id="price-h" class="h2">Start free, go Pro when you grow</h2>
-<p class="muted">No card needed for the free plan. Pro is billed through the App Store or Google Play, and you can cancel there at any time.</p></div>
+<p class="muted">No card needed for the free plan. Pro is billed through the App Store or Google Play, and you can cancel there at any time.</p>
+{stores() if CONFIG['launched'] else ''}</div>
 <div class="plans">
 {plan("Free", "£0", "For getting started", ["Up to 50 contacts", "5 open deals", "25 Scout actions a month", "Follow-ups, diary and reminders"], False)}
 {plan("Pro", "£9.99", "a month, or £79.99 a year", ["Up to 10,000 contacts", "As many open deals as you need", "300 Scout actions a month", "Everything in Free"], True)}
@@ -638,10 +652,7 @@ def trades_page(css, js):
 <div class="hero-copy" id="main">
 <h1 class="d">A simple CRM for trades, made for the van, not the office</h1>
 <p class="lead mist">Airheads Lite keeps every customer, visit and quote you are waiting on in your pocket. Say what happened after a job and Scout, the built-in AI assistant, does the admin.</p>
-<div class="hero-cta">
-<a class="btn" href="{'/get' if CONFIG['launched'] else '/#pricing'}">Get Airheads Lite</a>
-<p class="mist">Free for up to 50 contacts.<br> {AVAILABILITY}</p>
-</div>
+{hero_cta('/#pricing')}
 </div>
 <div class="phone-slot">{phone}</div>
 </div>

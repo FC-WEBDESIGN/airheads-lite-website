@@ -156,6 +156,15 @@ b{font-weight:700}
 .qs details>p{margin-top:10px;max-width:760px;font-size:17px;color:#4A5166}
 .more{margin-top:28px;font-size:18px}
 
+/* store badges: official artwork, never recoloured or redrawn */
+.stores{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.stores a{display:block;border-radius:9px}
+.stores a:focus-visible{outline:3px solid #9CBA3D;outline-offset:3px}
+.stores img{display:block;width:auto;height:48px}
+.stores.small{margin-top:24px}
+.stores.small img{height:40px}
+.pricing .stores{margin-top:24px}
+
 /* footer */
 .foot-top{padding-top:64px;padding-bottom:40px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start}
 .foot-top>div>p{margin-top:18px;max-width:520px;font-size:15px}
@@ -303,6 +312,7 @@ label{display:block;font-size:15px;font-weight:600}
   .hero-cta .btn{height:56px;margin-right:5px;font-size:19px}
   .hero-cta p{font-size:15px;text-align:center}
   .hero-cta p br{display:none}
+  .hero-cta .stores{justify-content:center}
   .phone-slot{margin:32px auto -120px;width:260px;height:529px}
   .phone{transform:scale(.8667);transform-origin:top left}
   .h2{font-size:32px;line-height:1.1}
