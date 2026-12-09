@@ -31,7 +31,18 @@ CONFIG = {
     # Needs privacy_live (it links to the privacy policy) and the Brevo settings on the Worker.
     # NOTIFY_PREVIEW=1 builds it for a local look without turning it on.
     'notify_live': True,
+    # Launch day: the hero links go to the stores, the launch-list sign-up comes off the pages
+    # (its thanks page stays for anyone confirming late), and llms.txt and the app schema say it is out.
+    # Set LAUNCHED and the store addresses in src/worker.js at the same time.
+    'launched': True,
 }
+
+# Store pages, used once 'launched' is on. They must match src/worker.js.
+APP_STORE_URL = 'https://apps.apple.com/gb/app/airheads-lite/id6840659738'
+GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=app.airheads.lite'
+AVAILABILITY = (f'On the <a href="{APP_STORE_URL}">App Store</a> and <a href="{GOOGLE_PLAY_URL}">Google Play</a>.'
+                if CONFIG['launched'] else 'Coming soon to iPhone and Android.')
+GET_HREF = '/get' if CONFIG['launched'] else '#pricing'
 if os.environ.get('NOTIFY_PREVIEW') == '1':
     CONFIG['notify_live'] = True
 if CONFIG['notify_live'] and not CONFIG['privacy_live']:
@@ -56,7 +67,7 @@ def notify_form(key):
 
 
 def notify_section():
-    if not CONFIG['notify_live']:
+    if not CONFIG['notify_live'] or CONFIG['launched']:
         return ''
     return f'''<section id="notify" class="notify dark" aria-labelledby="notify-h">
 <div class="wrap notify-grid">
@@ -69,7 +80,7 @@ def notify_section():
 
 
 def notify_popup():
-    if not CONFIG['notify_live']:
+    if not CONFIG['notify_live'] or CONFIG['launched']:
         return ''
     return f'''<div class="pop dark" id="pop" role="dialog" aria-modal="false" aria-labelledby="pop-h" hidden>
 <button class="pop-x" type="button" aria-label="Close">&times;</button>
@@ -197,6 +208,8 @@ APP = {
          'description': 'Everything in Pro, billed yearly'},
     ],
 }
+if CONFIG['launched']:
+    APP['installUrl'] = [APP_STORE_URL, GOOGLE_PLAY_URL]
 
 
 def faq_schema(url, qa):
@@ -336,8 +349,8 @@ def home(css, js):
 <h1 class="d">The CRM app for small businesses run from a phone</h1>
 <p class="lead mist">Customers, follow-ups, diary and deals in one place, with Scout to do the admin when you are on the move.<span class="wide"> Built for people who are out on jobs, not sat at a desk.</span></p>
 <div class="hero-cta">
-<a class="btn" href="#pricing">Get Airheads Lite</a>
-<p class="mist">Free for up to 50 contacts.<br> Coming soon to iPhone and Android.</p>
+<a class="btn" href="{GET_HREF}">Get Airheads Lite</a>
+<p class="mist">Free for up to 50 contacts.<br> {AVAILABILITY}</p>
 </div>
 </div>
 <div class="phone-slot">{PHONE}</div>
@@ -626,8 +639,8 @@ def trades_page(css, js):
 <h1 class="d">A simple CRM for trades, made for the van, not the office</h1>
 <p class="lead mist">Airheads Lite keeps every customer, visit and quote you are waiting on in your pocket. Say what happened after a job and Scout, the built-in AI assistant, does the admin.</p>
 <div class="hero-cta">
-<a class="btn" href="/#pricing">Get Airheads Lite</a>
-<p class="mist">Free for up to 50 contacts.<br> Coming soon to iPhone and Android.</p>
+<a class="btn" href="{'/get' if CONFIG['launched'] else '/#pricing'}">Get Airheads Lite</a>
+<p class="mist">Free for up to 50 contacts.<br> {AVAILABILITY}</p>
 </div>
 </div>
 <div class="phone-slot">{phone}</div>
@@ -710,13 +723,15 @@ def seo_files(pages, n_help):
     trades = (f'- [CRM for trades]({SITE}/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades\n' if CONFIG['trades_live'] else '')
     legal = ((f'- [Privacy policy]({SITE}/privacy-policy): what Airheads Lite collects, why, who it is shared with and your rights\n' if CONFIG['privacy_live'] else '') +
              (f'- [Terms of use]({SITE}/terms): plans, Pro subscriptions, Scout, your content and our data processing agreement\n' if CONFIG['terms_live'] else ''))
+    STORES_LINE = (f'It is on the App Store ({APP_STORE_URL}) and Google Play ({GOOGLE_PLAY_URL}).'
+                   if CONFIG['launched'] else 'It is coming soon to the App Store and Google Play.')
     open(os.path.join(PUB, 'llms.txt'), 'w').write(f'''# Airheads Lite
 
 > {APP_DESC} It is made by Airheads, part of Full Circle Website Design Ltd, registered in England and Wales.
 
 Key facts:
 
-- Airheads Lite is a phone app for iPhone and Android. It is coming soon to the App Store and Google Play.
+- Airheads Lite is a phone app for iPhone and Android. {STORES_LINE}
 - It is built for small business owners who are out on jobs rather than at a desk, such as trades and other service businesses.
 - Free plan: up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed.
 - Pro: £9.99 a month or £79.99 a year, billed through the App Store or Google Play. Up to 10,000 contacts, unlimited open deals and 300 Scout actions a month.
@@ -761,7 +776,8 @@ def check(pages):
             if plain(h).endswith('.'):
                 problems.append(f'{f}: heading ends in a full stop: {plain(h)}')
         for src in re.findall(r'(?:src|href)="(/[^"#?]*)', s):
-            if src in files or src == '/':
+            # /get is answered by src/worker.js, not a file
+            if src in files or src in ('/', '/get'):
                 continue
             if not os.path.exists(PUB + src):
                 problems.append(f'{f}: missing {src}')
