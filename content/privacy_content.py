@@ -10,8 +10,8 @@ form links to #launch-list, so keep that id.
 # The day the policy went live on lite.airheads.app. Change it only when the policy itself changes.
 EFFECTIVE = '30 November 2026'
 EFFECTIVE_ISO = '2026-11-30'
-UPDATED = '2 December 2026'
-UPDATED_ISO = '2026-12-02'
+UPDATED = '11 December 2026'
+UPDATED_ISO = '2026-12-11'
 
 EMAIL = '<a href="mailto:hello@airheads.app">hello@airheads.app</a>'
 
@@ -93,7 +93,7 @@ SECTIONS = [
     ('Why.', 'So your words can be turned into a note, a follow-up, a diary entry, a deal update or a draft message.'),
     ('Your permission.', 'Lite asks before Scout is used for the first time. Nothing is sent to Anthropic until you agree. We keep a record of when you agree to Scout or switch it off, and which wording you were shown, for as long as you have an account.'),
     ('You stay in control.', 'Scout only gets changes ready. You check them before anything is saved. Scout never sends a message for you and never deletes anything.'),
-    ('Speech.', 'When you speak to Scout, your phone&rsquo;s own dictation turns your voice into text. Lite does not keep a recording. How Apple or Google handles dictation is covered by their own privacy policies.'),
+    ('Speech.', 'When you tap Tell Scout or Tap and speak, Lite asks your phone to listen and turn what you say into text, which appears in the box for you to check. Wherever your phone can do this on the device itself, your voice never leaves the phone. On some phones, Apple (on iPhone) or Google (on Android) turn the speech into text on their own servers, under their own privacy policies. Lite does not record or keep your voice; only the text is used. Lite asks for permission to use the microphone the first time, and you can turn it off in your phone&rsquo;s settings and type instead.'),
     ('Turning it off.', 'You can switch Scout off in Settings at any time. From then on nothing more is sent to Anthropic.'),
     ('What Anthropic keeps.', 'Anthropic&rsquo;s published policy for its business service is to delete what is sent, and what it sends back, within 30 days, and not to use it to train its AI models. It may keep material for longer where the law requires it or where its safety systems flag a breach of its usage rules.'),
 ])}
@@ -195,5 +195,5 @@ SECTIONS = [
 <p>Lite is a business tool for adults. It is not intended for anyone under 18, and we do not knowingly collect information from children.</p>
 <p>If we change this policy, we will post the new version here with its date. If a change affects how we use your information in an important way, we will tell you in the app or by email before it takes effect.</p>
 <p>Questions about this policy or your information: {EMAIL}, or write to Full Circle Website Design Ltd, 13 Clover Way, Kempston, MK42 7FZ.</p>
-<p>This policy takes effect on {EFFECTIVE}. The parts about the Lite app apply from the day Lite is available in the App Store and Google Play. It was last updated on {UPDATED}, to add Sentry, which tells us when the app crashes.</p>'''),
+<p>This policy takes effect on {EFFECTIVE}. The parts about the Lite app apply from the day Lite is available in the App Store and Google Play. It was last updated on {UPDATED}, to cover Lite listening when you tap Tell Scout.</p>'''),
 ]
