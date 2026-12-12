@@ -178,7 +178,8 @@ def footer():
         links += [('/terms', 'Terms of use')]
     if CONFIG['trades_live']:
         links += [('/crm-for-trades', 'CRM for trades')]
-    links += [('/help', 'Help centre'), ('/delete-account', 'Delete your account'), ('mailto:hello@airheads.app', 'hello@airheads.app')]
+    links += [('/help', 'Help centre'), ('/delete-account', 'Delete your account'), ('mailto:hello@airheads.app', 'hello@airheads.app'),
+              ('https://launch.airheads.app/', 'Airheads Launch: start a business')]
     li = ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in links)
     return f'''<footer class="dark">
 <div class="wrap foot-top">
@@ -191,7 +192,7 @@ def footer():
 </div>
 <div class="wrap"><div class="foot-base-in foot-base mist">
 <p>&copy; {YEAR} Full Circle Website Design Ltd</p>
-<p><a href="https://www.fullcirclewebsitedesign.co.uk/">Website Designed by FCWD</a></p>
+<p><a href="https://www.fullcirclewebsitedesign.co.uk/">Website built by FCWD</a></p>
 </div></div>
 </footer>
 {notify_popup()}'''
