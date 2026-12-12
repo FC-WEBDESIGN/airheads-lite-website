@@ -511,7 +511,7 @@ def delete_page(css, js):
         return f'<li><span class="num" aria-hidden="true">{n}</span><span>{words}</span></li>'
     body = f'''{small_header()}
 <main id="main" class="wrap page">
-<h1 class="d" style="max-width:820px">Delete your Airheads Lite account</h1>
+<h1 class="d">Delete your Airheads Lite account</h1>
 <p class="stand muted">You can delete your account at any time. The quickest way is in the app. If you cannot get into the app, send us a request here instead.</p>
 
 <div class="two" style="margin-top:56px">

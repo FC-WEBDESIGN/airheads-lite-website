@@ -97,7 +97,6 @@ b{font-weight:700}
 .h2{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:48px;line-height:1.08;text-wrap:balance}
 .intro{margin-top:16px;max-width:640px;font-size:20px}
 .day{padding-top:200px;padding-bottom:110px}
-.day .h2{max-width:760px}
 .day-line{position:relative;margin-top:56px}
 .day-line::before{content:"";position:absolute;top:10px;left:0;right:0;height:2px;background:#0C1926}
 .day ol{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
