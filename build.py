@@ -201,12 +201,18 @@ def footer():
 ORG = {
     '@type': 'Organization', '@id': 'https://airheads.app/#organization', 'name': 'Airheads',
     'legalName': 'Full Circle Website Design Ltd', 'url': 'https://airheads.app/',
-    'logo': {'@type': 'ImageObject', 'url': 'https://airheads.app/assets/airheads-logo.png'},
-    'email': 'hello@airheads.app',
-    'sameAs': ['https://www.youtube.com/@airheadsapp', 'https://www.facebook.com/airheadsapp', 'https://www.instagram.com/airheadsapp', 'https://www.linkedin.com/company/airheadsapp'],
+    'logo': {'@type': 'ImageObject', 'url': 'https://airheads.app/assets/airheads-logo.png', 'width': 900, 'height': 208},
+    'slogan': 'Stupidly Smart',
+    'description': 'Airheads designs, builds and looks after custom CRM and business management systems, and makes the Airheads Lite and Airheads Launch apps. Airheads is part of Full Circle Website Design Ltd.',
+    'email': 'hello@airheads.app', 'telephone': '+447825559642', 'vatID': 'GB473176184',
     'identifier': {'@type': 'PropertyValue', 'propertyID': 'Company number, England and Wales', 'value': '15867511'},
     'address': {'@type': 'PostalAddress', 'streetAddress': '13 Clover Way', 'addressLocality': 'Kempston',
                 'addressRegion': 'Bedford', 'postalCode': 'MK42 7FZ', 'addressCountry': 'GB'},
+    'founder': {'@id': 'https://airheads.app/about#adam-gold'},
+    'parentOrganization': {'@type': 'Organization', '@id': 'https://www.fullcirclewebsitedesign.co.uk/#organization',
+                           'name': 'Full Circle Website Design Ltd', 'url': 'https://www.fullcirclewebsitedesign.co.uk/'},
+    'sameAs': ['https://www.youtube.com/@airheadsapp', 'https://www.facebook.com/airheadsapp',
+               'https://www.instagram.com/airheadsapp', 'https://www.linkedin.com/company/airheadsapp'],
 }
 WEBSITE = {'@type': 'WebSite', '@id': f'{SITE}/#website', 'name': 'Airheads Lite', 'url': f'{SITE}/',
            'inLanguage': 'en-GB', 'publisher': {'@id': ORG['@id']}}
