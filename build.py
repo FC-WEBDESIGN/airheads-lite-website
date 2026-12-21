@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(HERE, 'content'))
 from help_content import HELP, REPLY  # noqa: E402
 import privacy_content  # noqa: E402
 import terms_content  # noqa: E402
+from trade_pages import TRADE_PAGES  # noqa: E402
 
 PUB = os.path.join(HERE, 'public')
 SITE = 'https://lite.airheads.app'
@@ -637,6 +638,73 @@ TRADE_FAQ = [
 ]
 
 
+def trade_page(t, css, js):
+    """One page per trade (content/trade_pages.py), in the same layout as the CRM for trades page."""
+    cells = ''.join(f'<span style="animation-delay:{d}s"></span>' for d in DELAYS)
+    day, late, today = t['phone']
+    phone = f"""<div class="phone" aria-hidden="true"><div class="screen">
+<p class="t">Today</p>
+<p class="date">{day}</p>
+<p class="sub">Overdue</p>
+{fu(*late, True)}
+<p class="sub">Follow-ups today</p>
+{fu(*today)}
+<div class="scoutbar"><img class="breathe" src="{HELM_W}" alt="" width="30" height="28"><div><p class="n">Tell Scout</p><p class="l">22 actions left this month</p></div><span class="go"></span></div>
+</div></div>"""
+    fixes = ''.join(f'<li><h3>{a}</h3><p class="was">{b}</p><p class="now">{TICK}<span>{c}</span></p></li>' for a, b, c in t['fixes'])
+    examples = ''.join(f'<li><h3>{d}</h3><p class="spoken">{b}</p><p class="becomes">{c}</p></li>' for d, (b, c) in zip(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], t['examples']))
+    faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(t['faq']))
+    others = ' &middot; '.join(f'<a href="{o["path"]}">{o["crumb"][0].upper() + o["crumb"][1:]}</a>' for o in TRADE_PAGES if o is not t)
+    body = f"""{bar("/")}
+<header class="hero dark">
+<div class="ticks" aria-hidden="true">{cells}</div>
+<div class="wrap">
+<div class="hero-grid">
+<div class="hero-copy" id="main">
+<h1 class="d">{t['h1']}</h1>
+<p class="lead mist">{t['lead']}</p>
+{hero_cta('/#pricing')}
+</div>
+<div class="phone-slot">{phone}</div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="wrap fixes" aria-labelledby="fix-h">
+<h2 id="fix-h" class="h2">{t['fixes_h']}</h2>
+<ul>{fixes}</ul>
+</section>
+
+<section class="trade-grid-wrap" aria-labelledby="trades-h">
+<div class="wrap">
+<h2 id="trades-h" class="h2">Say it like you would to a mate</h2>
+<p class="intro muted">You talk and Scout gets the admin ready for you to check. A few examples from a working week.</p>
+<ul class="trade-grid">{examples}</ul>
+</div>
+</section>
+
+<section class="wrap isnt" aria-labelledby="isnt-h">
+<div>
+<h2 id="isnt-h" class="h2">Works alongside the apps you already use</h2>
+<p class="intro muted">Lite is built around your customers. Keep the app you use for quotes and invoices, and let Lite make sure the people behind them are never forgotten. We keep adding to Lite based on what people ask for, so tell us what you need with Suggest a feature in the app.</p>
+</div>
+{ticklist(["Customers, leads and suppliers in one list, picked from your phone", "A follow-up on every job, with reminders", "A diary with week and month views", "Every quote tracked from enquiry to won", "Your records stored in the UK, and exportable any time"], "ticklist top")}
+</section>
+
+<section class="wrap faq" aria-labelledby="faq-h">
+<h2 id="faq-h" class="h2">{t['faq_h']}</h2>
+<div class="qs">{faq}</div>
+<p class="more">More answers in the <a href="/help">Airheads Lite help centre</a>, or see the <a href="/#pricing">plans and prices</a>. Other trades: <a href="/crm-for-trades">CRM for trades</a> &middot; {others}.</p>
+</section>
+</main>
+{footer()}"""
+    url = SITE + t['path']
+    schema = [ORG, WEBSITE, APP] + webpage(url, t['title'], t['desc'], [('Airheads Lite', SITE + '/'), ('CRM for trades', SITE + '/crm-for-trades'), (t['crumb'][0].upper() + t['crumb'][1:], url)]) + \
+        [faq_schema(url, [(q, plain(a)) for q, a in t['faq']])]
+    return document(t['path'], t['title'], t['desc'], body, schema, css=css, js=js)
+
+
 def trades_page(css, js):
     cells = ''.join(f'<span style="animation-delay:{d}s"></span>' for d in DELAYS)
     phone = f"""<div class="phone" aria-hidden="true"><div class="screen">
@@ -691,7 +759,7 @@ def trades_page(css, js):
 <section class="wrap faq" aria-labelledby="faq-h">
 <h2 id="faq-h" class="h2">Questions trades ask</h2>
 <div class="qs">{faq}</div>
-<p class="more">More answers in the <a href="/help">Airheads Lite help centre</a>, or see the <a href="/#pricing">plans and prices</a>.</p>
+<p class="more">More answers in the <a href="/help">Airheads Lite help centre</a>, or see the <a href="/#pricing">plans and prices</a>. By trade: {' &middot; '.join(f'<a href="{o["path"]}">{o["crumb"][0].upper() + o["crumb"][1:]}</a>' for o in TRADE_PAGES)}.</p>
 </section>
 </main>
 {footer()}"""
@@ -738,7 +806,9 @@ def seo_files(pages, n_help):
         '# Named here so the intent is on record: AI crawlers are welcome.\n' + ''.join(f'User-agent: {b}\n' for b in bots) +
         f'Allow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
     topics = '\n'.join(f'- [{t}]({SITE}/help#{k}): {len(qs)} answers' for k, t, qs in HELP)
-    trades = (f'- [CRM for trades]({SITE}/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades\n' if CONFIG['trades_live'] else '')
+    trades = (f'- [CRM for trades]({SITE}/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades\n' +
+              ''.join(f'- [{t["title"].split(" | ")[0]}]({SITE}{t["path"]}): ' + t['desc'].split(': ', 1)[1].split(', with')[0] + '\n' for t in TRADE_PAGES)
+              if CONFIG['trades_live'] else '')
     legal = ((f'- [Privacy policy]({SITE}/privacy-policy): what Airheads Lite collects, why, who it is shared with and your rights\n' if CONFIG['privacy_live'] else '') +
              (f'- [Terms of use]({SITE}/terms): plans, Pro subscriptions, Scout, your content and our data processing agreement\n' if CONFIG['terms_live'] else ''))
     STORES_LINE = (f'It is on the App Store ({APP_STORE_URL}) and Google Play ({GOOGLE_PLAY_URL}).'
@@ -777,6 +847,8 @@ def check(pages):
     files = {'/': 'index.html', '/help': 'help.html', '/delete-account': 'delete-account.html', '/404': '404.html'}
     if CONFIG['trades_live']:
         files['/crm-for-trades'] = 'crm-for-trades.html'
+        for t in TRADE_PAGES:
+            files[t['path']] = t['path'][1:] + '.html'
     if CONFIG['privacy_live']:
         files['/privacy-policy'] = 'privacy-policy.html'
     if CONFIG['terms_live']:
@@ -824,6 +896,8 @@ def main():
     trades = trades_page(css, js)
     if CONFIG['trades_live']:
         open(os.path.join(PUB, 'crm-for-trades.html'), 'w').write(trades)
+        for t in TRADE_PAGES:
+            open(os.path.join(PUB, t['path'][1:] + '.html'), 'w').write(trade_page(t, css, js))
     else:
         os.makedirs(os.path.join(HERE, 'preview'), exist_ok=True)
         open(os.path.join(HERE, 'preview', 'crm-for-trades.html'), 'w').write(trades)
@@ -837,7 +911,7 @@ def main():
         open(terms, 'w').write(terms_page(css, js))
     elif os.path.exists(terms):
         os.remove(terms)
-    pages = ['/', '/help', '/delete-account'] + (['/crm-for-trades'] if CONFIG['trades_live'] else []) + \
+    pages = ['/', '/help', '/delete-account'] + (['/crm-for-trades'] + [t['path'] for t in TRADE_PAGES] if CONFIG['trades_live'] else []) + \
         (['/privacy-policy'] if CONFIG['privacy_live'] else []) + (['/terms'] if CONFIG['terms_live'] else [])
     seo_files(pages, n_help)
     check(pages)

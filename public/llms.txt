@@ -19,6 +19,10 @@ Key facts:
 
 - [Simple AI CRM App for Small Businesses](https://lite.airheads.app/): what Airheads Lite does, Scout, plans and prices
 - [CRM for trades](https://lite.airheads.app/crm-for-trades): how Airheads Lite works for plumbers, electricians, builders and other trades
+- [CRM App for Plumbers and Heating Engineers](https://lite.airheads.app/crm-app-for-plumbers): customers, call-outs, quotes to chase and service dates on your phone
+- [CRM App for Electricians on Your Phone](https://lite.airheads.app/crm-app-for-electricians): customers, site visits, quotes to chase and inspection dates on your phone
+- [CRM App for Roofers on Your Phone](https://lite.airheads.app/crm-app-for-roofers): customers, roof surveys, quotes to chase and follow-ups on your phone
+- [CRM App for Builders on Your Phone](https://lite.airheads.app/crm-app-for-builders): customers, site visits, quotes to chase and follow-ups on your phone
 - [Airheads Lite help centre](https://lite.airheads.app/help): 48 answers about every part of the app
 - [Delete your Airheads Lite account](https://lite.airheads.app/delete-account): how to delete an account and what is kept
 - [Privacy policy](https://lite.airheads.app/privacy-policy): what Airheads Lite collects, why, who it is shared with and your rights
