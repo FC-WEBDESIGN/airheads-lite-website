@@ -422,7 +422,7 @@ def home(css, js):
 {stores() if CONFIG['launched'] else ''}</div>
 <div class="plans">
 {plan("Free", "£0", "For getting started", ["Up to 50 contacts", "5 open deals", "25 Scout actions a month", "Follow-ups, diary and reminders"], False)}
-{plan("Pro", "From £6.67", "a month, billed yearly at £79.99. Or pay monthly at £9.99.", ["Up to 10,000 contacts", "As many open deals as you need", "300 Scout actions a month", "Everything in Free"], True)}
+{plan("Pro", "From £6.67", "a month, billed yearly at £79.99. Or pay monthly at £9.99.", ["7-day free trial", "Up to 10,000 contacts", "As many open deals as you need", "300 Scout actions a month", "Everything in Free"], True)}
 </div>
 </div>
 </section>
