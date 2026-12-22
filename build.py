@@ -222,6 +222,11 @@ APP_DESC = ('Airheads Lite is a CRM app for small business owners who run their 
 APP = {
     '@type': 'MobileApplication', '@id': f'{SITE}/#app', 'name': 'Airheads Lite', 'url': f'{SITE}/',
     'description': APP_DESC, 'operatingSystem': 'iOS, Android', 'applicationCategory': 'BusinessApplication',
+    # Software directory listings of the app itself, live since 22 December 2026
+    'sameAs': ['https://www.g2.com/products/airheads-lite/reviews',
+               'https://www.capterra.com/p/10321591/Airheads-Lite/',
+               'https://www.getapp.com/all-software/a/airheads-lite/',
+               'https://www.softwareadvice.com/product/829135-Airheads-Lite/'],
     'image': f'{SITE}/assets/lite-share.png', 'publisher': {'@id': ORG['@id']}, 'inLanguage': 'en-GB',
     'offers': [
         {'@type': 'Offer', 'name': 'Free', 'price': '0', 'priceCurrency': 'GBP',
