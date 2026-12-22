@@ -344,7 +344,7 @@ FEAT = [
 ]
 HOME_FAQ = [
     ('What is Airheads Lite?', 'Airheads Lite is a CRM app for small business owners who run their business from their phone. It keeps your customers, follow-ups, diary and deals in one place, with Scout to do the admin for you.'),
-    ('Is Airheads Lite free?', 'Yes. The free plan holds up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed. Pro is £9.99 a month or £79.99 a year.'),
+    ('Is Airheads Lite free?', 'Yes. The free plan holds up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed. Pro is from £6.67 a month, billed yearly at £79.99, or £9.99 if you pay monthly.'),
     ('Does it work without a signal?', 'Yes. Lite keeps a copy on your phone, so you can add and change things with no signal. Your changes are sent when you are back online.'),
     ('What happens to what I say to Scout?', 'Scout is only used if you agree to it. What you say or type is sent to our AI provider, Anthropic, to get your changes ready, and nothing is saved until you check it. You can turn Scout off in Settings at any time.'),
     ('Can I get my data out?', 'Yes. Export everything from Settings as spreadsheets you can open in Excel, Numbers or Google Sheets.'),
@@ -422,7 +422,7 @@ def home(css, js):
 {stores() if CONFIG['launched'] else ''}</div>
 <div class="plans">
 {plan("Free", "£0", "For getting started", ["Up to 50 contacts", "5 open deals", "25 Scout actions a month", "Follow-ups, diary and reminders"], False)}
-{plan("Pro", "£9.99", "a month, or £79.99 a year", ["Up to 10,000 contacts", "As many open deals as you need", "300 Scout actions a month", "Everything in Free"], True)}
+{plan("Pro", "From £6.67", "a month, billed yearly at £79.99. Or pay monthly at £9.99.", ["Up to 10,000 contacts", "As many open deals as you need", "300 Scout actions a month", "Everything in Free"], True)}
 </div>
 </div>
 </section>
@@ -634,7 +634,7 @@ TRADE_FAQ = [
     ('Does it work without a signal?',
      'Yes. Lite keeps a copy of your records on your phone, so you can add, change and tick things off with no signal. Your changes are sent when you are back online. Scout needs a connection, because it works on our server.'),
     ('How much does it cost?',
-     'The free plan holds up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed. Pro is &pound;9.99 a month or &pound;79.99 a year, for up to 10,000 contacts and 300 Scout actions a month.'),
+     'The free plan holds up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed. Pro is from &pound;6.67 a month, billed yearly at &pound;79.99, or &pound;9.99 if you pay monthly. It holds up to 10,000 contacts and gives you 300 Scout actions a month.'),
 ]
 
 
@@ -822,7 +822,7 @@ Key facts:
 - Airheads Lite is a phone app for iPhone and Android. {STORES_LINE}
 - It is built for small business owners who are out on jobs rather than at a desk, such as trades and other service businesses.
 - Free plan: up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed.
-- Pro: £9.99 a month or £79.99 a year, billed through the App Store or Google Play. Up to 10,000 contacts, unlimited open deals and 300 Scout actions a month.
+- Pro: from £6.67 a month, billed yearly at £79.99, or £9.99 if you pay monthly. Billed through the App Store or Google Play. Up to 10,000 contacts, unlimited open deals and 300 Scout actions a month.
 - Parts of the app: contacts (picked from the phone or added by hand), follow-ups with reminders, a diary with week and month views, deals from enquiry to won or lost, and one-tap call, text, email or WhatsApp.
 - Lite keeps a copy of the records on the phone, so it works with no signal and catches up when back online.
 - Scout is the built-in AI assistant. The user says or types what happened, and Scout gets notes, follow-ups, diary entries, deal changes and new contacts ready. Nothing is saved until the user checks it. Scout never sends messages and never deletes anything, and it is only used if the user agrees to it. Scout uses Anthropic as its AI provider.

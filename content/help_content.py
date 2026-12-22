@@ -7,7 +7,7 @@ HELP = [
     'Enter your email address and a password of at least 8 characters, with at least one letter, one number and one symbol (such as ! ? or #).',
     'We email you a link to confirm your address. Tap it on your phone and Lite opens, ready to use. If it does not arrive within a few minutes, check your junk folder, or tap <b>Send it again</b> on the Confirm your email screen.']),
   ('Is Airheads Lite free?',
-   ['Yes. The free plan holds up to 50 contacts and 5 open deals, with 25 Scout actions a month and no card needed. Pro is £9.99 a month or £79.99 a year, for up to 10,000 contacts, as many open deals as you need and 300 Scout actions a month.']),
+   ['Yes. The free plan holds up to 50 contacts and 5 open deals, with 25 Scout actions a month and no card needed. Pro is from £6.67 a month, billed yearly at £79.99, or £9.99 if you pay monthly. It holds up to 10,000 contacts, as many open deals as you need and 300 Scout actions a month.']),
   ('What should I do first?',
    ['When you first sign in, Lite offers three ways to bring your customers in: pick them from your phone’s contacts, add one by hand, or tell Scout who they are. Picking from your phone is the quickest way to get going.',
     'Then add a follow-up for anyone you need to get back to. Today will remind you who to chase.']),

@@ -14,8 +14,8 @@ SHARED_FAQ = [
      'Yes. Lite keeps a copy of your records on your phone, so you can add, change and tick things off with no signal. Your changes are sent '
      'when you are back online. Scout needs a connection, because it works on our server.'),
     ('How much does it cost?',
-     'The free plan holds up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed. Pro is &pound;9.99 a month or '
-     '&pound;79.99 a year, for up to 10,000 contacts and 300 Scout actions a month.'),
+     'The free plan holds up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed. Pro is from &pound;6.67 a month, billed yearly at &pound;79.99, or &pound;9.99 if you pay monthly. '
+     'It holds up to 10,000 contacts and gives you 300 Scout actions a month.'),
 ]
 
 TRADE_PAGES = [

@@ -7,7 +7,7 @@ Key facts:
 - Airheads Lite is a phone app for iPhone and Android. It is on the App Store (https://apps.apple.com/gb/app/airheads-lite/id6840659738) and Google Play (https://play.google.com/store/apps/details?id=app.airheads.lite).
 - It is built for small business owners who are out on jobs rather than at a desk, such as trades and other service businesses.
 - Free plan: up to 50 contacts, 5 open deals and 25 Scout actions a month, with no card needed.
-- Pro: £9.99 a month or £79.99 a year, billed through the App Store or Google Play. Up to 10,000 contacts, unlimited open deals and 300 Scout actions a month.
+- Pro: from £6.67 a month, billed yearly at £79.99, or £9.99 if you pay monthly. Billed through the App Store or Google Play. Up to 10,000 contacts, unlimited open deals and 300 Scout actions a month.
 - Parts of the app: contacts (picked from the phone or added by hand), follow-ups with reminders, a diary with week and month views, deals from enquiry to won or lost, and one-tap call, text, email or WhatsApp.
 - Lite keeps a copy of the records on the phone, so it works with no signal and catches up when back online.
 - Scout is the built-in AI assistant. The user says or types what happened, and Scout gets notes, follow-ups, diary entries, deal changes and new contacts ready. Nothing is saved until the user checks it. Scout never sends messages and never deletes anything, and it is only used if the user agrees to it. Scout uses Anthropic as its AI provider.
