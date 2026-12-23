@@ -16,6 +16,7 @@ from help_content import HELP, REPLY  # noqa: E402
 import privacy_content  # noqa: E402
 import terms_content  # noqa: E402
 from trade_pages import TRADE_PAGES  # noqa: E402
+import blog_content  # noqa: E402
 
 PUB = os.path.join(HERE, 'public')
 SITE = 'https://lite.airheads.app'
@@ -36,6 +37,8 @@ CONFIG = {
     # (its thanks page stays for anyone confirming late), and llms.txt and the app schema say it is out.
     # Set LAUNCHED and the store addresses in src/worker.js at the same time.
     'launched': True,
+    # The blog at /blog (content/blog/*.md). Off until Adam approves it: the posts are only built on a preview branch.
+    'blog_live': os.environ.get('BLOG_PREVIEW') == '1',
 }
 
 # Store pages, used once 'launched' is on. They must match src/worker.js.
@@ -179,6 +182,8 @@ def footer():
         links += [('/terms', 'Terms of use')]
     if CONFIG['trades_live']:
         links += [('/crm-for-trades', 'CRM for trades')]
+    if CONFIG['blog_live']:
+        links += [('/blog', 'Blog')]
     links += [('/help', 'Help centre'), ('/delete-account', 'Delete your account'), ('mailto:hello@airheads.app', 'hello@airheads.app'),
               ('https://launch.airheads.app/', 'Airheads Launch: start a business')]
     li = ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in links)
@@ -799,8 +804,172 @@ def notify_thanks(css, js):
                     'You have confirmed your email for the Airheads Lite launch list.', body, noindex=True, css=css, js=js)
 
 
+# ---------------------------------------------------------------- blog
+BLOG_TITLE = 'Airheads Lite Blog: Guides for Tradespeople and Small Businesses'
+BLOG_DESC = ('Practical, researched guides for tradespeople and small business owners: quotes, follow-ups, '
+             'customers and admin, from the team behind the Airheads Lite CRM app.')
+AUTHOR_ID = 'https://airheads.app/about#adam-gold'
+PERSON = {'@type': 'Person', '@id': AUTHOR_ID, 'name': blog_content.AUTHOR['name'],
+          'jobTitle': 'Founder, Full Circle Website Design', 'url': 'https://airheads.app/about',
+          'worksFor': {'@id': 'https://www.fullcirclewebsitedesign.co.uk/#organization'},
+          'sameAs': [blog_content.AUTHOR['linkedin']],
+          'knowsAbout': ['Search engine optimisation', 'AI search visibility', 'CRM for small businesses', 'Website design']}
+
+# Blog icons: drawn in the site's navy and lime, used on template cards, the steps and the blog list
+BLOG_ICONS = {
+    'email': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="6" y="14" width="52" height="38" rx="5" fill="#9CBA3D" stroke="#0C1926" stroke-width="3"/><path d="M8 18l24 19 24-19" fill="none" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M8 50l17-16M56 50L39 34" fill="none" stroke="#0C1926" stroke-width="3"/></svg>',
+    'message': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 12h44a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H28l-12 10v-10h-6a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="29" r="3.2" fill="#0C1926"/><circle cx="32" cy="29" r="3.2" fill="#0C1926"/><circle cx="42" cy="29" r="3.2" fill="#0C1926"/></svg>',
+    'call': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 8l8 12-5 6c3 7 8 12 15 15l6-5 12 8-4 10c-1 2-3 3-5 3C27 55 9 37 7 17c0-2 1-4 3-5z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/></svg>',
+    'estimate': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M14 6h26l12 12v40H14z" fill="#FFFFFF" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M40 6v12h12" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M22 28h22M22 36h22M22 44h12" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="46" r="9" fill="#9CBA3D" stroke="#0C1926" stroke-width="3"/><path d="M47 42.5c-1-1.4-4.5-1.4-4.6 1.2V50M40.5 46.5h5M40.5 50h7" fill="none" stroke="#0C1926" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    'compare': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 8v46M18 54h28" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><path d="M10 18h44" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><path d="M4 38l10-20 10 20a10 6 0 0 1-20 0z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M40 38l10-20 10 20a10 6 0 0 1-20 0z" fill="#FFFFFF" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/></svg>',
+}
+TEMPLATE_LABEL = {'email': 'Email template', 'message': 'WhatsApp or text template', 'estimate': 'Estimate wording', 'call': 'Phone script'}
+
+
+def long_date(iso):
+    d = datetime.date.fromisoformat(iso)
+    return f'{d.day} {d.strftime("%B %Y")}'
+
+
+def read_time(words):
+    return f'{max(1, round(words / 220))} minute read'
+
+
+def blog_problems(p, toc, faq, paras, parts):
+    """The article standard: every article must pass these before it is built."""
+    out = []
+    kinds = [x[1] for x in parts if x[0] == 'block']
+    if kinds.count('tldr') != 1 or parts[0][:2] != ('block', 'tldr'):
+        out.append('needs one TL;DR block at the top')
+    if kinds.count('cta') != 1:
+        out.append('needs one call to action halfway down')
+    else:
+        h2s = [i for i, x in enumerate(parts) if x[0] == 'html' and x[1].startswith('<h2')]
+        cta = next(i for i, x in enumerate(parts) if x[:2] == ('block', 'cta'))
+        before = sum(1 for i in h2s if i < cta)
+        if not (len(h2s) * 0.3 <= before <= len(h2s) * 0.7):
+            out.append('the call to action is not near the middle')
+    names = [h for _, h in toc]
+    if not any(h.endswith('FAQs') for h in names):
+        out.append('needs an FAQ section (## ... FAQs)')
+    if 'References' not in names:
+        out.append('needs a References section')
+    if len(faq) < 3:
+        out.append('needs at least 3 FAQs')
+    for h in names:
+        if h != 'References' and not h.endswith('FAQs') and not h.endswith('?'):
+            out.append(f'heading is not a question: {h}')
+    for x in paras:
+        n = len(x.split())
+        if not 140 <= n <= 160:
+            out.append(f'paragraph of {n} words (must be 140 to 160): {x[:60]}...')
+    if len(p['desc']) > 160:
+        out.append('meta description is over 160 characters')
+    return out
+
+
+def blog_post(p, posts, css, js):
+    parts, toc, faq, paras = blog_content.render(p['body'])
+    problems = blog_problems(p, toc, faq, paras, parts)
+    if problems:
+        sys.exit(f'Blog post {p["slug"]} does not meet the article standard:\n' + '\n'.join(problems))
+    body_html = ''
+    for x in parts:
+        if x[0] == 'html':
+            body_html += x[1]
+        elif x[1] == 'tldr':
+            items = ''.join(f'<li>{blog_content.inline(ln[2:])}</li>' for ln in x[2].split('\n') if ln.startswith('- '))
+            body_html += f'<section class="tldr" aria-labelledby="tldr-h"><h2 id="tldr-h">TL;DR</h2><ul>{items}</ul></section>'
+        elif x[1] == 'cta':
+            head, text = x[2].split('\n', 1)
+            body_html += (f'<aside class="cta dark" aria-label="Airheads Lite app"><img class="breathe" src="{HELM_W}" alt="" width="88" height="82">'
+                          f'<div><p class="cta-h d">{blog_content.inline(head.rstrip("."))}</p>'
+                          f'<p class="mist">{blog_content.inline(text)} Free for up to 50 contacts, no card needed.</p>{stores()}</div></aside>')
+        elif x[1] == 'steps':
+            rows = [r.split(' | ') for r in x[2].split('\n') if r.strip()]
+            body_html += '<ol class="steps-row">' + ''.join(
+                f'<li><p class="when d">{re.sub(r"(\d+)", r"<b>\1</b>", blog_content.inline(w))}</p><p class="what">{blog_content.inline(what)}</p>'
+                f'<p class="how"><span class="ico">{BLOG_ICONS[ic]}</span>{blog_content.inline(how)}</p></li>'
+                for w, what, ic, how in rows) + '</ol>'
+        elif x[1].startswith('template '):
+            kind = x[1].split()[1]
+            tid = f'tpl-{len(re.findall("class=.template ", body_html)) + 1}'
+            paras_html = ''.join(f'<p>{blog_content.inline(q.strip())}</p>' for q in re.split(r'\n\s*\n', x[2]) if q.strip())
+            body_html += (f'<figure class="template {kind}"><span class="t-ico">{BLOG_ICONS[kind]}</span>'
+                          f'<figcaption>{TEMPLATE_LABEL[kind]}</figcaption><div class="t-body" id="{tid}">{paras_html}</div>'
+                          f'<button class="copy" type="button" data-copy="{tid}">Copy</button></figure>')
+    path = f'/blog/{p["slug"]}'
+    url = SITE + path
+    toc_html = ''.join(f'<li><a href="#{k}">{blog_content.inline(h)}</a></li>' for k, h in toc)
+    others = [o for o in posts if o is not p]
+    more = ''.join(f'<li><a href="/blog/{o["slug"]}">{blog_content.inline(o["title"])}</a></li>' for o in others)
+    a = blog_content.AUTHOR
+    dates = f'Published {long_date(p["published"])}' + (f', updated {long_date(p["updated"])}' if p['updated'] != p['published'] else '')
+    page = f"""{bar("/")}
+{blog_hero(f'<h1 class="d">{blog_content.inline(p.get("h1", p["title"]))}</h1>' +
+           f'<p class="lead mist">{blog_content.inline(p["desc"])}</p>' +
+           f'<p class="byline mist">By <a href="#author">{a["name"]}</a> &middot; {dates} &middot; {read_time(p["words"])}</p>', p.get('icon'))}
+<main id="main">
+<div class="wrap side-layout legal blog blog-body">
+<nav class="toc" aria-label="Sections of this article"><p>On this page</p><ul>{toc_html}</ul></nav>
+<article>
+{body_html}
+<section class="author" id="author" aria-labelledby="author-h">
+<h2 id="author-h">About the author</h2>
+<p>{blog_content.inline(a['bio'])}</p>
+<p><a href="{a['linkedin']}">Connect with Adam on LinkedIn</a></p>
+</section>
+{f'<section class="more-posts" aria-labelledby="more-h"><h2 id="more-h">More from the blog</h2><ul>{more}</ul></section>' if more else ''}
+</article>
+</div>
+</main>
+{footer()}"""
+    title = p['title'] + ' | Airheads Lite'
+    if len(title) > 70:
+        title = p['title']
+    refs = re.findall(r'\]\((https?://[^)]+)\)', p['body'].split('## References')[1]) if '## References' in p['body'] else []
+    post = {'@type': 'BlogPosting', '@id': f'{url}#article', 'headline': p['title'], 'description': p['desc'],
+            'url': url, 'mainEntityOfPage': {'@id': f'{url}#webpage'}, 'inLanguage': 'en-GB',
+            'datePublished': p['published'], 'dateModified': p['updated'], 'wordCount': p['words'],
+            'author': {'@id': AUTHOR_ID}, 'publisher': {'@id': ORG['@id']}, 'isPartOf': {'@id': f'{SITE}/blog#blog'},
+            'image': f'{SITE}/assets/lite-share.png', 'about': {'@id': APP['@id']}, 'citation': refs}
+    schema = [ORG, WEBSITE, APP, PERSON, post] + webpage(url, title, p['desc'], [('Airheads Lite', SITE + '/'), ('Blog', SITE + '/blog'), (p['title'], url)]) + \
+        [faq_schema(url, faq)]
+    html_out = document(path, title, p['desc'], page, schema, css=css, js=js)
+    return html_out.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">')
+
+
+def blog_hero(inner, icon=None):
+    """The dark band at the top of the blog pages, with the site's ticking boxes behind it (as on the home page)."""
+    cells = ''.join(f'<span style="animation-delay:{d}s"></span>' for d in DELAYS)
+    art = f'<div class="hero-ico" aria-hidden="true">{BLOG_ICONS[icon]}</div>' if icon else \
+        f'<img class="hero-helm breathe" src="{HELM_W}" alt="" width="150" height="140">'
+    return f'<header class="hero blog-hero dark"><div class="ticks" aria-hidden="true">{cells}</div><div class="wrap"><div class="blog-hero-grid"><div>{inner}</div>{art}</div></div></header>'
+
+
+def blog_index(posts, css, js):
+    items = ''.join(f"""<li><a class="post-card" href="/blog/{p['slug']}">
+<span class="pc-ico" aria-hidden="true">{BLOG_ICONS.get(p.get('icon'), BLOG_ICONS['message'])}</span>
+<h2>{blog_content.inline(p['title'])}</h2>
+<p>{blog_content.inline(p['desc'])}</p>
+<p class="pc-meta">{long_date(p['published'])} &middot; {read_time(p['words'])}</p>
+<span class="pc-go">Read the guide</span></a></li>""" for p in posts)
+    page = f"""{bar("/")}
+{blog_hero('<h1 class="d">Guides for tradespeople and small businesses</h1><p class="lead mist">Practical, researched guides to quotes, follow-ups, customers and admin, for people who run their business from their phone. Written by the team behind Airheads Lite, with sources for every fact.</p>')}
+<main id="main" class="wrap blog-index">
+<ul class="posts">{items}</ul>
+</main>
+{footer()}"""
+    url = SITE + '/blog'
+    blog = {'@type': 'Blog', '@id': f'{url}#blog', 'name': 'Airheads Lite blog', 'url': url, 'description': BLOG_DESC,
+            'inLanguage': 'en-GB', 'publisher': {'@id': ORG['@id']},
+            'blogPost': [{'@id': f'{SITE}/blog/{p["slug"]}#article'} for p in posts]}
+    schema = [ORG, WEBSITE, APP, blog] + webpage(url, BLOG_TITLE, BLOG_DESC, [('Airheads Lite', SITE + '/'), ('Blog', url)])
+    return document('/blog', BLOG_TITLE, BLOG_DESC, page, schema, css=css, js=js)
+
+
 # ---------------------------------------------------------------- SEO files
-def seo_files(pages, n_help):
+def seo_files(pages, n_help, posts=()):
     urls = ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{DATE}</lastmod></url>\n' for p in pages)
     open(os.path.join(PUB, 'sitemap.xml'), 'w').write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
@@ -816,6 +985,8 @@ def seo_files(pages, n_help):
               if CONFIG['trades_live'] else '')
     legal = ((f'- [Privacy policy]({SITE}/privacy-policy): what Airheads Lite collects, why, who it is shared with and your rights\n' if CONFIG['privacy_live'] else '') +
              (f'- [Terms of use]({SITE}/terms): plans, Pro subscriptions, Scout, your content and our data processing agreement\n' if CONFIG['terms_live'] else ''))
+    blog = ((f'\n## Blog\n\n- [Airheads Lite blog]({SITE}/blog): researched guides for tradespeople and small businesses\n' +
+             ''.join(f'- [{p["title"]}]({SITE}/blog/{p["slug"]}): {p["desc"]}\n' for p in posts)) if CONFIG['blog_live'] and posts else '')
     STORES_LINE = (f'It is on the App Store ({APP_STORE_URL}) and Google Play ({GOOGLE_PLAY_URL}).'
                    if CONFIG['launched'] else 'It is coming soon to the App Store and Google Play.')
     open(os.path.join(PUB, 'llms.txt'), 'w').write(f'''# Airheads Lite
@@ -840,7 +1011,7 @@ Key facts:
 - [Simple AI CRM App for Small Businesses]({SITE}/): what Airheads Lite does, Scout, plans and prices
 {trades}- [Airheads Lite help centre]({SITE}/help): {n_help} answers about every part of the app
 - [Delete your Airheads Lite account]({SITE}/delete-account): how to delete an account and what is kept
-{legal}
+{legal}{blog}
 ## Help centre topics
 
 {topics}
@@ -860,6 +1031,10 @@ def check(pages):
         files['/terms'] = 'terms.html'
     if CONFIG['notify_live']:
         files['/launch-list-thanks'] = 'launch-list-thanks.html'
+    if CONFIG['blog_live']:
+        files['/blog'] = 'blog.html'
+        for p in blog_content.load():
+            files[f'/blog/{p["slug"]}'] = f'blog/{p["slug"]}.html'
     problems = []
     ids = {}
     for p, f in files.items():
@@ -916,9 +1091,22 @@ def main():
         open(terms, 'w').write(terms_page(css, js))
     elif os.path.exists(terms):
         os.remove(terms)
+    posts = blog_content.load()
+    blog_dir = os.path.join(PUB, 'blog')
+    if os.path.isdir(blog_dir):
+        shutil.rmtree(blog_dir)
+    if os.path.exists(os.path.join(PUB, 'blog.html')):
+        os.remove(os.path.join(PUB, 'blog.html'))
+    built = [blog_post(p, posts, css, js) for p in posts]  # always built, so the article standard is always checked
+    if CONFIG['blog_live']:
+        os.makedirs(blog_dir)
+        open(os.path.join(PUB, 'blog.html'), 'w').write(blog_index(posts, css, js))
+        for p, h in zip(posts, built):
+            open(os.path.join(blog_dir, p['slug'] + '.html'), 'w').write(h)
     pages = ['/', '/help', '/delete-account'] + (['/crm-for-trades'] + [t['path'] for t in TRADE_PAGES] if CONFIG['trades_live'] else []) + \
-        (['/privacy-policy'] if CONFIG['privacy_live'] else []) + (['/terms'] if CONFIG['terms_live'] else [])
-    seo_files(pages, n_help)
+        (['/privacy-policy'] if CONFIG['privacy_live'] else []) + (['/terms'] if CONFIG['terms_live'] else []) + \
+        ((['/blog'] + [f'/blog/{p["slug"]}' for p in posts]) if CONFIG['blog_live'] else [])
+    seo_files(pages, n_help, posts)
     check(pages)
     print(f'Built {len(pages)} pages and 404 for {DATE}. Help centre answers: {n_help}.')
 
