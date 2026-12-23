@@ -208,6 +208,7 @@ ORG = {
     '@type': 'Organization', '@id': 'https://airheads.app/#organization', 'name': 'Airheads',
     'legalName': 'Full Circle Website Design Ltd', 'url': 'https://airheads.app/',
     'logo': {'@type': 'ImageObject', 'url': 'https://airheads.app/assets/airheads-logo.png', 'width': 900, 'height': 208},
+    'image': 'https://airheads.app/assets/airheads-logo.png',
     'slogan': 'Stupidly Smart',
     'description': 'Airheads designs, builds and looks after custom CRM and business management systems, and makes the Airheads Lite and Airheads Launch apps. Airheads is part of Full Circle Website Design Ltd.',
     'email': 'hello@airheads.app', 'telephone': '+447825559642', 'vatID': 'GB473176184',
@@ -827,7 +828,7 @@ TEMPLATE_LABEL = {'email': 'Email template', 'message': 'WhatsApp or text templa
 
 
 def long_date(iso):
-    d = datetime.date.fromisoformat(iso)
+    d = datetime.date.fromisoformat(iso[:10])
     return f'{d.day} {d.strftime("%B %Y")}'
 
 
@@ -904,7 +905,7 @@ def blog_post(p, posts, css, js):
     others = [o for o in posts if o is not p]
     more = ''.join(f'<li><a href="/blog/{o["slug"]}">{blog_content.inline(o["title"])}</a></li>' for o in others)
     a = blog_content.AUTHOR
-    dates = f'Published {long_date(p["published"])}' + (f', updated {long_date(p["updated"])}' if p['updated'] != p['published'] else '')
+    dates = f'Published {long_date(p["published"])}' + (f', updated {long_date(p["updated"])}' if p['updated'][:10] != p['published'][:10] else '')
     page = f"""{bar("/")}
 {blog_hero(f'<h1 class="d">{blog_content.inline(p.get("h1", p["title"]))}</h1>' +
            f'<p class="lead mist">{blog_content.inline(p["desc"])}</p>' +

@@ -3,8 +3,8 @@ slug: quote-vs-estimate
 title: Quote vs estimate: what's the difference in the UK?
 desc: A quote is a fixed price; an estimate is your best guess. What the difference means in UK law, when to use each, and how to word them.
 icon: compare
-published: 2026-12-23
-updated: 2026-12-23
+published: 2026-12-23T13:49:00+00:00
+updated: 2026-12-23T13:49:00+00:00
 ---
 ::: tldr
 - A quote is a fixed price for an agreed job. Once the customer accepts it, it can form a binding contract.

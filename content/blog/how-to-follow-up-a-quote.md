@@ -4,8 +4,8 @@ title: How to follow up a quote without being pushy (with templates)
 h1: How to follow up a quote without being pushy
 icon: message
 desc: When to chase a quote, what to say and when to stop. Free WhatsApp, text and email templates for UK tradespeople and sole traders.
-published: 2026-12-23
-updated: 2026-12-23
+published: 2026-12-23T13:49:00+00:00
+updated: 2026-12-23T13:49:00+00:00
 ---
 ::: tldr
 - Follow up a quote three times over two weeks: a quick check-in on day 2, a helpful nudge on day 7 and a friendly last message on day 14.
