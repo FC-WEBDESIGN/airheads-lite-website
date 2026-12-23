@@ -428,3 +428,39 @@ label{display:block;font-size:15px;font-weight:600}
 }
 
 .foot-addr{display:none}
+
+/* blog: lite.airheads.app/blog. Article body reuses the legal layout (contents list beside the text). */
+.blog article{max-width:820px}
+.blog article>p,.blog article>ul,.blog article>ol{font-size:19px;line-height:1.6}
+.blog article>ul{padding-left:22px;list-style:disc;display:grid;gap:8px;margin-top:14px}
+.blog h2{font-size:26px;line-height:1.2}
+.blog-top .byline{margin-top:18px;font-size:17px}
+.page.blog-top h1{font-size:44px;line-height:1.1}
+.tldr{padding:28px 32px;background:#FFFFFF;border:2px solid #0C1926;border-radius:6px;box-shadow:8px 8px 0 #9CBA3D}
+.legal .tldr h2{margin-top:0;font-size:24px}
+.tldr ul{margin-top:12px;padding-left:22px;list-style:disc;display:grid;gap:8px}
+.blog blockquote{margin:22px 0 0;padding:20px 24px;background:#FFFFFF;border-left:6px solid #9CBA3D;border-radius:0 6px 6px 0}
+.blog blockquote p{margin-top:0}
+.blog blockquote p+p{margin-top:10px}
+.cta{margin-top:48px;padding:32px;border-radius:6px;box-shadow:8px 8px 0 #9CBA3D}
+.cta .cta-h{font-size:26px;line-height:1.2;color:#FFFFFF}
+.cta p.mist{margin-top:10px}
+.cta .stores{margin-top:22px}
+.author{margin-top:56px;padding-top:40px;border-top:2px solid #0C1926}
+.legal .author h2{margin-top:0}
+.more-posts ul{margin-top:14px;display:grid;gap:10px}
+.more-posts a{font-weight:700}
+.blog-index .posts{margin-top:56px;display:grid;gap:22px;max-width:900px}
+.blog-index .posts li{padding:28px 32px;background:#FFFFFF;border:2px solid #0C1926;border-radius:6px}
+.blog-index .posts h2{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:26px;line-height:1.2}
+.blog-index .posts h2 a{text-decoration:none}
+.blog-index .posts h2 a:hover{text-decoration:underline}
+.blog-index .posts p{margin-top:10px}
+@media(max-width:899px){
+  .blog article>p,.blog article>ul,.blog article>ol{font-size:18px}
+  .blog h2{font-size:24px}
+  .page.blog-top h1{font-size:34px}
+  .tldr,.cta,.blog-index .posts li{padding:22px}
+  .cta{margin-right:8px}
+  .blog-index .posts h2{font-size:22px}
+}
