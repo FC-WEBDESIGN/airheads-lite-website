@@ -201,4 +201,16 @@
       }).observe(inlineSec);
     }
   }
+  // Blog templates: the Copy button copies the message text, and says Copied
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = document.getElementById(b.getAttribute('data-copy'));
+      if (!el || !navigator.clipboard) return;
+      var text = Array.prototype.map.call(el.querySelectorAll('p'), function (p) { return p.innerText; }).join('\n\n');
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = 'Copied';
+        setTimeout(function () { b.textContent = 'Copy'; }, 2000);
+      }, function () {});
+    });
+  });
 })();

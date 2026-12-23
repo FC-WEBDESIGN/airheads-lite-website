@@ -2,6 +2,7 @@
 slug: how-to-follow-up-a-quote
 title: How to follow up a quote without being pushy (with templates)
 h1: How to follow up a quote without being pushy
+icon: message
 desc: When to chase a quote, what to say and when to stop. Free WhatsApp, text and email templates for UK tradespeople and sole traders.
 published: 2026-12-23
 updated: 2026-12-23
@@ -24,23 +25,27 @@ You follow up a quote by sending a short, friendly message a couple of days afte
 
 The best time to follow up a quote is two days after you send it, then again at day 7 and day 14. Two days is soon enough that the job is still fresh in the customer's mind, but not so soon that it feels like pressure. Which? Trusted Traders advises replying to customer enquiries within a few hours during the working day, and the same principle applies after quoting: a prompt, polite message comes across as organised rather than pushy. Adjust the timing to suit the job. For an urgent repair, such as a leak or a fault, check in the next day. For a bigger project, such as an extension, or a new kitchen, people often need longer to arrange the money or talk it through with a partner, so leave a few more days between messages. If the customer told you when they'd decide, follow up the day after that instead.
 
-| When | What it's for | Best way to send it |
-| --- | --- | --- |
-| Day 2 | Check the quote arrived and offer to answer questions | WhatsApp or text |
-| Day 7 | Add something useful, such as a start date or an option | A phone call, or WhatsApp if they prefer messages |
-| Day 14 | A last, friendly message that closes the loop | Email or WhatsApp |
+::: steps
+Day 2 | Check the quote arrived and offer to answer questions | message | WhatsApp or text
+Day 7 | Add something useful, such as a start date or an option | call | A phone call, or WhatsApp if they prefer messages
+Day 14 | A last, friendly message that closes the loop | email | Email or WhatsApp
+:::
 
 ## What should you say in a quote follow-up text or WhatsApp?
 
 A quote follow-up text or WhatsApp should say who you are, name the job, check the quote arrived and offer to help, all in two or three lines. Your first follow-up isn't the moment to ask for a decision. It's a practical check that your quote didn't land in a spam folder or disappear under family group chats, and a chance to show you're easy to deal with. Use the same channel the customer used to contact you, because that's where they're expecting to hear from you, and keep the tone the way you'd speak to them on the doorstep. Avoid long paragraphs, attachments they've already got, or a list of everything included in the price, as these turn a quick nudge into homework. If they reply with a question, answer it the same day if you can. Below is a template you can copy; swap the words in square brackets for your own details before you send it.
 
-> Hi [name], it's [your name] from [business]. Just checking the quote for [the job] came through OK. Happy to go through any of it if that helps.
+::: template message
+Hi [name], it's [your name] from [business]. Just checking the quote for [the job] came through OK. Happy to go through any of it if that helps.
+:::
 
 ## Should you call a customer to follow up a quote?
 
 Yes, a short phone call works well for the second follow-up, around a week after the quote, because it gives the customer a quick way to ask questions that are holding them back. Keep the call to a minute or two. Introduce yourself, mention the job, explain that you're planning your diary for the coming weeks and ask whether they've had a chance to think about the quote. That gives them a genuine reason for your call, rather than a feeling that they're being chased. If they're still deciding, offer something useful: a possible start date, a cheaper alternative, or a breakdown of one part of the price. If they don't answer, don't leave a long voicemail. Send a short message instead, so they can reply when it suits them. Some customers prefer messages to calls, so if someone has only ever used WhatsApp with you, it's fine to send the second follow-up there too.
 
-> Hi [name], I'm booking work for [month] and I've got a slot around [date] that would suit [the job]. Do you want me to pencil you in, or is there anything in the quote you'd like me to look at again?
+::: template message
+Hi [name], I'm booking work for [month] and I've got a slot around [date] that would suit [the job]. Do you want me to pencil you in, or is there anything in the quote you'd like me to look at again?
+:::
 
 ::: cta
 Never forget to follow up a quote again.
@@ -51,17 +56,19 @@ Airheads Lite is a simple CRM app for your phone. Add a follow-up date when you 
 
 A quote follow-up email should have a clear subject line, a friendly check-in, a reminder of how long the price is valid and an easy way to reply, all in under 100 words. Email works best for your final follow-up, around two weeks after the quote, because it sits in the same thread as the quote and gives the customer everything in one place. The most effective final emails take the pressure off. Say that you'll assume the timing isn't right for now, that this is absolutely fine, and that they can get in touch whenever they're ready. Customers who meant to reply get a gentle prompt, and those who went with someone else find it easier to tell you, so you're not left wondering. Finish by thanking them for asking you to quote, and include your phone number in case they'd rather call. Here's a follow-up email after a quote that you can copy and adapt.
 
-> **Subject:** Your quote for [the job]
->
-> Hi [name],
->
-> I haven't heard back about the quote for [the job], so I'll assume the timing isn't right for now, and that's absolutely fine.
->
-> The price is valid until [date]. If anything changes, just reply to this email or call me on [number] and I'll be happy to help.
->
-> Thanks again for asking me to quote.
->
-> [Your name]
+::: template email
+**Subject:** Your quote for [the job]
+
+Hi [name],
+
+I haven't heard back about the quote for [the job], so I'll assume the timing isn't right for now, and that's absolutely fine.
+
+The price is valid until [date]. If anything changes, just reply to this email or call me on [number] and I'll be happy to help.
+
+Thanks again for asking me to quote.
+
+[Your name]
+:::
 
 ## What should you avoid saying when you chase a quote?
 

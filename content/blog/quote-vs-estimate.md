@@ -2,6 +2,7 @@
 slug: quote-vs-estimate
 title: Quote vs estimate: what's the difference in the UK?
 desc: A quote is a fixed price; an estimate is your best guess. What the difference means in UK law, when to use each, and how to word them.
+icon: compare
 published: 2026-12-23
 updated: 2026-12-23
 ---
@@ -51,7 +52,9 @@ Give an estimate instead of a quote when you can't see the whole job yet, so you
 
 Word an estimate so the customer can't mistake it for a fixed price: put the word "estimate" at the top, explain what it's based on, and say what could change it. A document headed "Quote" that you later describe as an estimate is likely to be read as a quote, so be consistent in your paperwork, your messages and your conversations. Say what you've assumed, for example that the existing pipework is sound or that no structural work is needed. Name the things that could change the price, and if you can, give a range rather than a single figure. Tell the customer you'll contact them before doing anything that would push the price higher, and keep that promise. The Motor Ombudsman makes the same point for garages: even with an estimate, extra work that increases the price shouldn't be carried out without the customer's agreement. Here's a short example of wording you could adapt for your own estimates.
 
-> **Estimate, not a fixed quote.** Based on what I could see on [date], I expect this job to cost between £[low] and £[high], including VAT. It assumes [assumption]. If I find [possible issue], the price may change. I'll speak to you before doing any work that would take the cost above £[high].
+::: template estimate
+**Estimate, not a fixed quote.** Based on what I could see on [date], I expect this job to cost between £[low] and £[high], including VAT. It assumes [assumption]. If I find [possible issue], the price may change. I'll speak to you before doing any work that would take the cost above £[high].
+:::
 
 ## What should a written quote include?
 

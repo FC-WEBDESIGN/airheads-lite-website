@@ -815,6 +815,16 @@ PERSON = {'@type': 'Person', '@id': AUTHOR_ID, 'name': blog_content.AUTHOR['name
           'sameAs': [blog_content.AUTHOR['linkedin']],
           'knowsAbout': ['Search engine optimisation', 'AI search visibility', 'CRM for small businesses', 'Website design']}
 
+# Blog icons: drawn in the site's navy and lime, used on template cards, the steps and the blog list
+BLOG_ICONS = {
+    'email': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="6" y="14" width="52" height="38" rx="5" fill="#9CBA3D" stroke="#0C1926" stroke-width="3"/><path d="M8 18l24 19 24-19" fill="none" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M8 50l17-16M56 50L39 34" fill="none" stroke="#0C1926" stroke-width="3"/></svg>',
+    'message': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 12h44a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H28l-12 10v-10h-6a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="29" r="3.2" fill="#0C1926"/><circle cx="32" cy="29" r="3.2" fill="#0C1926"/><circle cx="42" cy="29" r="3.2" fill="#0C1926"/></svg>',
+    'call': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 8l8 12-5 6c3 7 8 12 15 15l6-5 12 8-4 10c-1 2-3 3-5 3C27 55 9 37 7 17c0-2 1-4 3-5z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/></svg>',
+    'estimate': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M14 6h26l12 12v40H14z" fill="#FFFFFF" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M40 6v12h12" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M22 28h22M22 36h22M22 44h12" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="46" r="9" fill="#9CBA3D" stroke="#0C1926" stroke-width="3"/><path d="M47 42.5c-1-1.4-4.5-1.4-4.6 1.2V50M40.5 46.5h5M40.5 50h7" fill="none" stroke="#0C1926" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    'compare': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 8v46M18 54h28" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><path d="M10 18h44" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><path d="M4 38l10-20 10 20a10 6 0 0 1-20 0z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M40 38l10-20 10 20a10 6 0 0 1-20 0z" fill="#FFFFFF" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/></svg>',
+}
+TEMPLATE_LABEL = {'email': 'Email template', 'message': 'WhatsApp or text template', 'estimate': 'Estimate wording', 'call': 'Phone script'}
+
 
 def long_date(iso):
     d = datetime.date.fromisoformat(iso)
@@ -872,8 +882,22 @@ def blog_post(p, posts, css, js):
             body_html += f'<section class="tldr" aria-labelledby="tldr-h"><h2 id="tldr-h">TL;DR</h2><ul>{items}</ul></section>'
         elif x[1] == 'cta':
             head, text = x[2].split('\n', 1)
-            body_html += (f'<aside class="cta dark" aria-label="Airheads Lite app"><p class="cta-h d">{blog_content.inline(head.rstrip("."))}</p>'
-                          f'<p class="mist">{blog_content.inline(text)} Free for up to 50 contacts, no card needed.</p>{stores()}</aside>')
+            body_html += (f'<aside class="cta dark" aria-label="Airheads Lite app"><img class="breathe" src="{HELM_W}" alt="" width="88" height="82">'
+                          f'<div><p class="cta-h d">{blog_content.inline(head.rstrip("."))}</p>'
+                          f'<p class="mist">{blog_content.inline(text)} Free for up to 50 contacts, no card needed.</p>{stores()}</div></aside>')
+        elif x[1] == 'steps':
+            rows = [r.split(' | ') for r in x[2].split('\n') if r.strip()]
+            body_html += '<ol class="steps-row">' + ''.join(
+                f'<li><p class="when d">{re.sub(r"(\d+)", r"<b>\1</b>", blog_content.inline(w))}</p><p class="what">{blog_content.inline(what)}</p>'
+                f'<p class="how"><span class="ico">{BLOG_ICONS[ic]}</span>{blog_content.inline(how)}</p></li>'
+                for w, what, ic, how in rows) + '</ol>'
+        elif x[1].startswith('template '):
+            kind = x[1].split()[1]
+            tid = f'tpl-{len(re.findall("class=.template ", body_html)) + 1}'
+            paras_html = ''.join(f'<p>{blog_content.inline(q.strip())}</p>' for q in re.split(r'\n\s*\n', x[2]) if q.strip())
+            body_html += (f'<figure class="template {kind}"><span class="t-ico">{BLOG_ICONS[kind]}</span>'
+                          f'<figcaption>{TEMPLATE_LABEL[kind]}</figcaption><div class="t-body" id="{tid}">{paras_html}</div>'
+                          f'<button class="copy" type="button" data-copy="{tid}">Copy</button></figure>')
     path = f'/blog/{p["slug"]}'
     url = SITE + path
     toc_html = ''.join(f'<li><a href="#{k}">{blog_content.inline(h)}</a></li>' for k, h in toc)
@@ -881,13 +905,12 @@ def blog_post(p, posts, css, js):
     more = ''.join(f'<li><a href="/blog/{o["slug"]}">{blog_content.inline(o["title"])}</a></li>' for o in others)
     a = blog_content.AUTHOR
     dates = f'Published {long_date(p["published"])}' + (f', updated {long_date(p["updated"])}' if p['updated'] != p['published'] else '')
-    page = f"""{small_header()}
+    page = f"""{bar("/")}
+{blog_hero(f'<h1 class="d">{blog_content.inline(p.get("h1", p["title"]))}</h1>' +
+           f'<p class="lead mist">{blog_content.inline(p["desc"])}</p>' +
+           f'<p class="byline mist">By <a href="#author">{a["name"]}</a> &middot; {dates} &middot; {read_time(p["words"])}</p>', p.get('icon'))}
 <main id="main">
-<div class="wrap page legal-top blog-top">
-<h1 class="d">{blog_content.inline(p.get('h1', p['title']))}</h1>
-<p class="byline muted">By <a href="#author">{a['name']}</a> &middot; {dates} &middot; {read_time(p['words'])}</p>
-</div>
-<div class="wrap side-layout legal blog">
+<div class="wrap side-layout legal blog blog-body">
 <nav class="toc" aria-label="Sections of this article"><p>On this page</p><ul>{toc_html}</ul></nav>
 <article>
 {body_html}
@@ -916,14 +939,24 @@ def blog_post(p, posts, css, js):
     return html_out.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">')
 
 
+def blog_hero(inner, icon=None):
+    """The dark band at the top of the blog pages, with the site's ticking boxes behind it (as on the home page)."""
+    cells = ''.join(f'<span style="animation-delay:{d}s"></span>' for d in DELAYS)
+    art = f'<div class="hero-ico" aria-hidden="true">{BLOG_ICONS[icon]}</div>' if icon else \
+        f'<img class="hero-helm breathe" src="{HELM_W}" alt="" width="150" height="140">'
+    return f'<header class="hero blog-hero dark"><div class="ticks" aria-hidden="true">{cells}</div><div class="wrap"><div class="blog-hero-grid"><div>{inner}</div>{art}</div></div></header>'
+
+
 def blog_index(posts, css, js):
-    items = ''.join(f"""<li><h2><a href="/blog/{p['slug']}">{blog_content.inline(p['title'])}</a></h2>
+    items = ''.join(f"""<li><a class="post-card" href="/blog/{p['slug']}">
+<span class="pc-ico" aria-hidden="true">{BLOG_ICONS.get(p.get('icon'), BLOG_ICONS['message'])}</span>
+<h2>{blog_content.inline(p['title'])}</h2>
 <p>{blog_content.inline(p['desc'])}</p>
-<p class="muted">{long_date(p['published'])} &middot; {read_time(p['words'])}</p></li>""" for p in posts)
-    page = f"""{small_header()}
-<main id="main" class="wrap page blog-index">
-<h1 class="d">Guides for tradespeople and small businesses</h1>
-<p class="stand muted">Practical, researched guides to quotes, follow-ups, customers and admin, for people who run their business from their phone. Written by the team behind Airheads Lite, with sources for every fact.</p>
+<p class="pc-meta">{long_date(p['published'])} &middot; {read_time(p['words'])}</p>
+<span class="pc-go">Read the guide</span></a></li>""" for p in posts)
+    page = f"""{bar("/")}
+{blog_hero('<h1 class="d">Guides for tradespeople and small businesses</h1><p class="lead mist">Practical, researched guides to quotes, follow-ups, customers and admin, for people who run their business from their phone. Written by the team behind Airheads Lite, with sources for every fact.</p>')}
+<main id="main" class="wrap blog-index">
 <ul class="posts">{items}</ul>
 </main>
 {footer()}"""
