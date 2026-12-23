@@ -5,7 +5,7 @@ h1: How to write a quote for a job
 icon: estimate
 desc: What a UK quote must include, how to price the job, VAT, deposits and the 14-day cancellation rule, with a free quote template for tradespeople.
 published: 2026-12-23T14:05:00+00:00
-updated: 2026-12-23T14:05:00+00:00
+updated: 2026-12-23T16:20:00+00:00
 ---
 ::: tldr
 - A good quote describes the job, gives one clear price including VAT, lists what isn't included and says how long the price is valid.
@@ -77,7 +77,7 @@ Send your quote quickly, in writing, and make it easy to say yes. Which? Trusted
 
 A good example quote is short, specific and laid out so the customer can find the price, the work and the next step in seconds. The example below shows a simple quote for a domestic job, with every part this guide has covered: your details, the customer's details, a precise description, what's excluded, a clear price including VAT, a validity date, payment terms and how to accept. You can copy it and swap in your own details. If your quotes are much longer than this, check whether the extra detail helps the customer decide, or whether it belongs in a separate set of terms and conditions. And if you quote for the same kinds of job again and again, save your best quotes as templates, so each new one takes minutes rather than an evening. Use the estimate wording from our [quote vs estimate guide](/blog/quote-vs-estimate) when you can't fix the price yet.
 
-::: template quote
+::: template quote /downloads/airheads-lite-quote-template.docx
 **Quote 0142 · 23 December 2026**
 
 **From:** [Your business name], [address], [phone], [email]. VAT number [number].
@@ -109,7 +109,7 @@ A quote usually runs from your details and the customer's, through a description
 
 ### Is there a free quotation template in Word?
 
-Yes. Many accounting and quoting tools offer free Word, Excel and PDF quote templates, and the example quote in this guide covers everything a UK quote should include. Copy it into a document and save it as your own template.
+Yes. You can [download our free Word quote template](/downloads/airheads-lite-quote-template.docx), which covers everything a UK quote should include, from the price table and VAT line to payment terms and the 14-day cancellation wording. Type over the grey text and save it as your own.
 
 ### Do I have to put VAT on a quote?
 

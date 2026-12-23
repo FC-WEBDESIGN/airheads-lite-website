@@ -909,11 +909,13 @@ def blog_post(p, posts, css, js):
                           + ''.join(f'<p class="note">{blog_content.inline(n)}</p>' for n in note) + '</figure>')
         elif x[1].startswith('template '):
             kind = x[1].split()[1]
+            dl = x[1].split()[2] if len(x[1].split()) > 2 else ''
             tid = f'tpl-{len(re.findall("class=.template ", body_html)) + 1}'
             paras_html = ''.join(f'<p>{blog_content.inline(q.strip())}</p>' for q in re.split(r'\n\s*\n', x[2]) if q.strip())
             body_html += (f'<figure class="template {kind}"><span class="t-ico">{BLOG_ICONS[kind]}</span>'
                           f'<figcaption>{TEMPLATE_LABEL[kind]}</figcaption><div class="t-body" id="{tid}">{paras_html}</div>'
-                          f'<button class="copy" type="button" data-copy="{tid}">Copy</button></figure>')
+                          f'<div class="t-actions"><button class="copy" type="button" data-copy="{tid}">Copy</button>'
+                          + (f'<a class="download" href="{dl}" download>Download the free Word quote template</a>' if dl else '') + '</div></figure>')
     path = f'/blog/{p["slug"]}'
     url = SITE + path
     toc_html = ''.join(f'<li><a href="#{k}">{blog_content.inline(h)}</a></li>' for k, h in toc)
