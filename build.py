@@ -37,8 +37,8 @@ CONFIG = {
     # (its thanks page stays for anyone confirming late), and llms.txt and the app schema say it is out.
     # Set LAUNCHED and the store addresses in src/worker.js at the same time.
     'launched': True,
-    # The blog at /blog (content/blog/*.md). Off until Adam approves it: the posts are only built on a preview branch.
-    'blog_live': os.environ.get('BLOG_PREVIEW') == '1',
+    # The blog at /blog (content/blog/*.md). Adam gave the go-ahead on 23 December 2026.
+    'blog_live': True,
 }
 
 # Store pages, used once 'launched' is on. They must match src/worker.js.
