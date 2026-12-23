@@ -31,6 +31,9 @@ Key facts:
 ## Blog
 
 - [Airheads Lite blog](https://lite.airheads.app/blog): researched guides for tradespeople and small businesses
+- [The best apps for tradespeople in the UK (2027)](https://lite.airheads.app/blog/best-apps-for-tradespeople): The best apps for UK tradespeople by job: finding work, quotes and invoices, accounts and Making Tax Digital, customers and messaging, with prices checked.
+- [How to get more Google reviews (and what Google doesn't allow)](https://lite.airheads.app/blog/how-to-get-more-google-reviews): How to get more Google reviews as a tradesperson: your review link and QR code, when and how to ask, replying, and what Google and UK law don't allow.
+- [What is a CRM? A plain-English guide for small businesses](https://lite.airheads.app/blog/what-is-a-crm): What CRM means, what a CRM does for a sole trader or small business, examples, costs, and whether you need one or a spreadsheet will do.
 - [How to write a quote for a job (with a free UK quote template)](https://lite.airheads.app/blog/how-to-write-a-quote): What a UK quote must include, how to price the job, VAT, deposits and the 14-day cancellation rule, with a free quote template for tradespeople.
 - [How to follow up a quote without being pushy (with templates)](https://lite.airheads.app/blog/how-to-follow-up-a-quote): When to chase a quote, what to say and when to stop. Free WhatsApp, text and email templates for UK tradespeople and sole traders.
 - [Quote vs estimate: what's the difference in the UK?](https://lite.airheads.app/blog/quote-vs-estimate): A quote is a fixed price; an estimate is your best guess. What the difference means in UK law, when to use each, and how to word them.
