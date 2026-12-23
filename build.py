@@ -894,6 +894,19 @@ def blog_post(p, posts, css, js):
                 f'<li><p class="when d">{re.sub(r"(\d+)", r"<b>\1</b>", blog_content.inline(w))}</p><p class="what">{blog_content.inline(what)}</p>'
                 f'<p class="how"><span class="ico">{BLOG_ICONS[ic]}</span>{blog_content.inline(how)}</p></li>'
                 for w, what, ic, how in rows) + '</ol>'
+        elif x[1] == 'costing':
+            lines = [ln for ln in x[2].split('\n') if ln.strip()]
+            cap, rows, note = lines[0], [ln for ln in lines[1:] if ' | ' in ln], [ln for ln in lines[1:] if ' | ' not in ln]
+            trs = ''
+            for r in rows:
+                cls = 'total' if r.startswith('== ') else 'sub' if r.startswith('= ') else ''
+                label, detail, amount = [c.strip() for c in r.lstrip('= ').split('|')]
+                det = f'<span class="det">{blog_content.inline(detail)}</span>' if detail else ''
+                trs += (f'<tr{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}><th scope="row">{blog_content.inline(label)}{det}</th>'
+                        f'<td>{blog_content.inline(amount)}</td></tr>')
+            body_html += (f'<figure class="costing"><figcaption class="d">{blog_content.inline(cap)}</figcaption>'
+                          f'<table><thead><tr><th scope="col">Part of the price</th><th scope="col">Amount</th></tr></thead><tbody>{trs}</tbody></table>'
+                          + ''.join(f'<p class="note">{blog_content.inline(n)}</p>' for n in note) + '</figure>')
         elif x[1].startswith('template '):
             kind = x[1].split()[1]
             tid = f'tpl-{len(re.findall("class=.template ", body_html)) + 1}'

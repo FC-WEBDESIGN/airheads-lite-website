@@ -4,8 +4,8 @@ title: How to write a quote for a job (with a free UK quote template)
 h1: How to write a quote for a job
 icon: estimate
 desc: What a UK quote must include, how to price the job, VAT, deposits and the 14-day cancellation rule, with a free quote template for tradespeople.
-published: 2027-01-11T09:00:00+00:00
-updated: 2027-01-11T09:00:00+00:00
+published: 2026-12-23T14:05:00+00:00
+updated: 2026-12-23T14:05:00+00:00
 ---
 ::: tldr
 - A good quote describes the job, gives one clear price including VAT, lists what isn't included and says how long the price is valid.
@@ -34,6 +34,19 @@ A quote for a job should include who it's from and who it's for, a clear descrip
 ## How do you work out the price for a job?
 
 Work out the price for a job by adding up your labour, materials and running costs, then adding your profit and a sensible margin for the unknowns you can already see. Labour is the time the job will take, multiplied by your day or hourly rate, including travel, setting up and clearing away. Materials should be priced at what you'll actually pay, plus any waste, delivery and hire costs. Running costs cover the things every job has to pay for: your van, fuel, insurance, tools, phone and the hours you spend quoting and doing paperwork. Add your profit on top, rather than hoping it appears. Then look at the risks you can see, and decide whether to price them in or exclude them in writing. If you genuinely can't see enough of the job to fix a price, give an estimate instead and explain what it's based on.
+
+::: costing
+Worked example: pricing an extractor fan job
+Labour | 4 hours at £30 an hour | £120
+Materials | Humidity-sensing fan £70, fittings and sealant £15 | £85
+Delivery and waste | Getting the parts and taking the old fan away | £10
+Running costs | This job's share of your van, fuel, insurance and admin | £30
+Profit | Added on top, not left to chance | £30
+= Price before VAT | | £275
+VAT at 20% | Only if you're VAT-registered | £55
+== Price to quote | | £330
+No allowance for unknowns was needed: the ducting was checked on the visit, and replacing it if damaged is excluded in writing instead. On the example quote below, this shows as labour £180 (time, running costs and profit) and materials £95. These figures are an example only.
+:::
 
 ## Should your quote include VAT?
 
@@ -65,7 +78,7 @@ Send your quote quickly, in writing, and make it easy to say yes. Which? Trusted
 A good example quote is short, specific and laid out so the customer can find the price, the work and the next step in seconds. The example below shows a simple quote for a domestic job, with every part this guide has covered: your details, the customer's details, a precise description, what's excluded, a clear price including VAT, a validity date, payment terms and how to accept. You can copy it and swap in your own details. If your quotes are much longer than this, check whether the extra detail helps the customer decide, or whether it belongs in a separate set of terms and conditions. And if you quote for the same kinds of job again and again, save your best quotes as templates, so each new one takes minutes rather than an evening. Use the estimate wording from our [quote vs estimate guide](/blog/quote-vs-estimate) when you can't fix the price yet.
 
 ::: template quote
-**Quote 0142 · 11 January 2027**
+**Quote 0142 · 23 December 2026**
 
 **From:** [Your business name], [address], [phone], [email]. VAT number [number].
 
@@ -77,7 +90,7 @@ A good example quote is short, specific and laid out so the customer can find th
 
 **Price:** Labour £180 and materials £95, plus VAT at 20% (£55). Total £330 including VAT.
 
-**Valid until:** 28 February 2027.
+**Valid until:** 31 January 2027.
 
 **Payment:** In full on completion, by bank transfer to [account details].
 

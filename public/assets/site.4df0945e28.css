@@ -462,6 +462,20 @@ label{display:block;font-size:15px;font-weight:600}
 .steps-row .what{margin-top:14px;font-weight:700;font-size:18px;line-height:1.35}
 .steps-row .how{margin-top:12px;display:flex;gap:10px;align-items:center;font-size:16px;color:#4A5166}
 .steps-row .ico{flex:none;width:28px;height:28px}
+/* worked pricing example: a banded box */
+.costing{margin:28px 0 0;background:#FFFFFF;border:2px solid #0C1926;border-radius:6px;box-shadow:8px 8px 0 #9CBA3D;overflow:hidden}
+.costing figcaption{padding:16px 24px;background:#0C1926;color:#FFFFFF;font-size:21px;line-height:1.25}
+.blog .costing table{margin:0;width:100%;border:0;border-radius:0;border-collapse:collapse;font-size:17px}
+.blog .costing thead th{background:#24364A;color:#FFFFFF;font-family:Archivo,sans-serif;font-weight:700;font-size:15px;padding:10px 24px}
+.blog .costing tbody th{background:transparent;border:0;padding:13px 24px;font-weight:700}
+.costing td{padding:13px 24px;text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;border:0;vertical-align:top}
+.costing thead th:last-child{text-align:right}
+.costing tbody tr:nth-child(even){background:#F1F3EE}
+.costing .det{display:block;margin-top:3px;font-weight:400;font-size:15px;color:#4A5166}
+.costing tr.sub{border-top:2px solid #0C1926}
+.costing tr.total{background:#9CBA3D!important;border-top:2px solid #0C1926}
+.costing tr.total th,.costing tr.total td{font-family:Urbanist,Archivo,sans-serif;font-weight:800;font-size:20px}
+.costing .note{margin:0;padding:14px 24px 18px;border-top:1px solid #D8DCD3;font-size:15px;color:#4A5166}
 /* copyable templates */
 .template{position:relative;margin:28px 0 0;padding:26px 28px 22px;background:#FFFFFF;border:2px solid #0C1926;border-radius:6px;box-shadow:6px 6px 0 #9CBA3D}
 .template .t-ico{position:absolute;top:-26px;right:22px;width:64px;height:64px;transform:rotate(12deg)}
@@ -516,6 +530,8 @@ label{display:block;font-size:15px;font-weight:600}
   .steps-row{grid-template-columns:1fr;gap:30px}
   .steps-row li:not(:last-child)::after{top:auto;bottom:-30px;right:auto;left:40px;width:4px;height:28px}
   .template{padding:24px 20px 20px;margin-right:6px}
+  .costing{margin-right:8px}
+  .costing figcaption,.blog .costing thead th,.blog .costing tbody th,.costing td,.costing .note{padding-left:16px;padding-right:16px}
   .template .t-ico{width:52px;height:52px;top:-22px;right:14px}
   .cta{grid-template-columns:1fr;gap:16px;padding:24px;margin-right:8px}
   .cta>img{width:64px}
