@@ -822,9 +822,11 @@ BLOG_ICONS = {
     'message': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 12h44a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H28l-12 10v-10h-6a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="29" r="3.2" fill="#0C1926"/><circle cx="32" cy="29" r="3.2" fill="#0C1926"/><circle cx="42" cy="29" r="3.2" fill="#0C1926"/></svg>',
     'call': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 8l8 12-5 6c3 7 8 12 15 15l6-5 12 8-4 10c-1 2-3 3-5 3C27 55 9 37 7 17c0-2 1-4 3-5z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/></svg>',
     'estimate': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M14 6h26l12 12v40H14z" fill="#FFFFFF" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M40 6v12h12" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M22 28h22M22 36h22M22 44h12" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="46" r="9" fill="#9CBA3D" stroke="#0C1926" stroke-width="3"/><path d="M47 42.5c-1-1.4-4.5-1.4-4.6 1.2V50M40.5 46.5h5M40.5 50h7" fill="none" stroke="#0C1926" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    'quote': None,
     'compare': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 8v46M18 54h28" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><path d="M10 18h44" stroke="#0C1926" stroke-width="3" stroke-linecap="round"/><path d="M4 38l10-20 10 20a10 6 0 0 1-20 0z" fill="#9CBA3D" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/><path d="M40 38l10-20 10 20a10 6 0 0 1-20 0z" fill="#FFFFFF" stroke="#0C1926" stroke-width="3" stroke-linejoin="round"/></svg>',
 }
-TEMPLATE_LABEL = {'email': 'Email template', 'message': 'WhatsApp or text template', 'estimate': 'Estimate wording', 'call': 'Phone script'}
+BLOG_ICONS['quote'] = BLOG_ICONS['estimate']
+TEMPLATE_LABEL = {'email': 'Email template', 'message': 'WhatsApp or text template', 'estimate': 'Estimate wording', 'quote': 'Example quote', 'call': 'Phone script'}
 
 
 def long_date(iso):
